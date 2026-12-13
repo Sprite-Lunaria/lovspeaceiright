@@ -8,8 +8,16 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="lovspeaceiright">
 <title>lovspeaceiright</title>
-<link rel="apple-touch-icon" sizes="180x180" href="Icon.heic">
-<link rel="icon" type="image/heic" href="Icon.heic">
+
+<!-- LINE / IG / 社群分享預覽卡片設定 -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="lovspeaceiright">
+<meta property="og:description" content="流淌於光愛之河，心靈如水般流淌。一處安靜陪伴、傾聽與留存微光的夜空角落。">
+<meta property="og:url" content="https://sprite-lunaria.github.io/lovspeaceiright/">
+<meta property="og:image" content="https://sprite-lunaria.github.io/lovspeaceiright/Icon.jpg">
+
+<link rel="apple-touch-icon" sizes="180x180" href="Icon.jpg">
+<link rel="icon" type="image/jpeg" href="Icon.jpg">
 <style>
   :root {
     --bg: #141A24;
@@ -42,10 +50,15 @@
     display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
   }
   .brand-wrap {
-    display: flex; flex-direction: column; min-width: 0;
+    display: flex; flex-direction: column; min-width: 0; cursor: pointer; user-select: none;
   }
   .brand {
     font-size: 18px; letter-spacing: 2px; font-weight: 500; line-height: 1.3;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .host-badge {
+    font-size: 10px; padding: 2px 8px; border-radius: 12px;
+    border: 1px solid var(--pink); color: var(--pink); letter-spacing: 1px;
   }
   .brand-deco {
     color: var(--pink); font-size: 11px; line-height: 1.45; margin-top: 3px;
@@ -77,10 +90,13 @@
     line-height: 1.6; resize: none; outline: none; font-family: inherit;
   }
   textarea::placeholder { color: var(--sub); opacity: 0.7; }
+  .char-count {
+    font-size: 11px; color: var(--sub); text-align: right; margin-top: 6px; opacity: 0.85;
+  }
   .btn {
     width: 100%; padding: 13px; border-radius: 30px; border: none;
     background: var(--pink); color: #fff; font-size: 14px; letter-spacing: 2px;
-    margin-top: 14px; cursor: pointer; box-shadow: 0 4px 18px var(--pink-glow);
+    margin-top: 12px; cursor: pointer; box-shadow: 0 4px 18px var(--pink-glow);
   }
   .btn:disabled { opacity: 0.6; cursor: not-allowed; }
   .btn-outline {
@@ -88,8 +104,13 @@
     box-shadow: none; margin-top: 10px;
   }
   .btn-small {
-    padding: 8px 14px; font-size: 12px; letter-spacing: 1px; margin-top: 10px;
+    padding: 8px 14px; font-size: 12px; letter-spacing: 1px; margin-top: 8px;
   }
+  .btn-danger-outline {
+    background: transparent; border: 1px solid rgba(232, 165, 178, 0.45); color: var(--sub);
+    padding: 6px 11px; border-radius: 15px; font-size: 11.5px; cursor: pointer;
+  }
+  .btn-danger-outline:hover { border-color: var(--pink); color: var(--pink); }
   .star-item {
     padding: 16px; border-radius: 16px; background: var(--card);
     border: 1px solid var(--border); margin-top: 12px;
@@ -130,11 +151,19 @@
   .reply-editor textarea {
     height: 76px; font-size: 13.5px; padding: 10px;
   }
+  .reply-editor-btns {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px;
+  }
   .passport-badge {
     display: inline-block; padding: 6px 14px; border-radius: 20px;
     background: rgba(232, 165, 178, 0.14); border: 1px solid var(--pink);
     color: var(--pink); font-size: 13px; letter-spacing: 1px; margin: 8px 0;
   }
+  .inline-link-btn {
+    background: none; border: none; color: var(--sub); text-decoration: underline;
+    font-size: 11.5px; cursor: pointer; margin-top: 8px; padding: 2px 0;
+  }
+  .inline-link-btn:hover { color: var(--pink); }
   .stars-toolbar {
     display: flex; justify-content: space-between; align-items: center; margin-top: 6px;
   }
@@ -208,8 +237,11 @@
 </head>
 <body>
   <header>
-    <div class="brand-wrap">
-      <div class="brand">lovspeaceiright</div>
+    <div class="brand-wrap" onclick="handleSecretAdminTap()">
+      <div class="brand">
+        <span>lovspeaceiright</span>
+        <span id="hostModeBadge" class="host-badge hidden">✦ 守夜模式</span>
+      </div>
       <div class="brand-deco">. ᕀ𓂋᜔˖ ₊ ˚₊‧꒰ა𛰙᭜𖫴𖫰𖫱𖫳𖫲𖫲𖫳𖫴𖫰𖫱꛰ᩝ︪᭜𖫴𖫰𖫱𖫳𖫲𖫲𖫳𖫴𖫰𖫱꛰ᩝ𛰚໒꒱ ‧₊꙳</div>
     </div>
     <button class="mode-btn" onclick="toggleMode()" id="modeLabel">夜幕</button>
@@ -222,7 +254,8 @@
         <div class="tag">✦ 流光秘語</div>
         <div class="date-badge" id="dailyDateLabel">116 年 1 月 · 今日秘語</div>
         <div class="question" id="dailyQuestion">今晚，有哪一個瞬間讓你覺得「還好有撐過來」，或其實「好想有人陪我說說話」？</div>
-        <textarea id="secretInput" placeholder="寫下想分享到星空的微光心事（送出後旅人們可彼此看到並點亮微光）..."></textarea>
+        <textarea id="secretInput" maxlength="500" oninput="updateSecretCount()" placeholder="寫下想分享到星空的微光心事（送出後旅人們可彼此看到並點亮微光）..."></textarea>
+        <div class="char-count" id="secretCharCount">0 / 500 字</div>
         <button class="btn" id="submitSecretBtn" onclick="submitSecret()">將心事化為微光</button>
       </div>
     </div>
@@ -248,7 +281,7 @@
 
     <!-- 分頁 3：心流 / 旅人通行證 / 暖光善緣 / 懷夢伴行 -->
     <div id="tab-flow" class="hidden">
-      <!-- 旅人通行證（雲端統一發號 + 自動記住常用稱呼） -->
+      <!-- 旅人通行證（雲端防撞號 + 自動記住常用稱呼） -->
       <div class="card">
         <div class="tag">✦ 心流 · 旅人通行證</div>
         <p style="font-size:14px; color:var(--sub); line-height:1.7;" id="welcomeText">歡迎來到 lovspeaceiright，旅人。<br>願無論身處何方，都能全然安住。</p>
@@ -256,8 +289,9 @@
         <!-- 未註冊狀態 -->
         <div id="registerBox">
           <div class="field-hint">第一次來到 lovspeaceiright 嗎？留下你希望被稱呼的名字，系統會為你記住常用稱呼並發放全站專屬旅人編號，方便日後認購對帳與伴行預約：</div>
-          <input type="text" id="regNicknameInput" placeholder="輸入你的常用稱呼（例如：小雨、阿哲）">
+          <input type="text" id="regNicknameInput" maxlength="24" placeholder="輸入你的常用稱呼（例如：小雨、阿哲）">
           <button class="btn btn-small" id="regBtn" onclick="registerTraveler()">領取我的旅人編號</button>
+          <div><button type="button" class="inline-link-btn" onclick="restoreTravelerProfile()">已有旅人編號？點此重新綁定稱呼</button></div>
         </div>
 
         <!-- 已註冊狀態 -->
@@ -367,7 +401,7 @@
   // ============================================================
   const FIREBASE_DB_URL = 'https://lovspeaceiright-sprite-lunaria-default-rtdb.asia-southeast1.firebasedatabase.app';
   const ADMIN_EMAIL = 'lovspeaceiright@gmail.com';
-  const HOST_REPLY_PASSCODE = 'lovspeaceiright'; // 懷夢回覆星光時的驗證密碼（可自行修改）
+  const HOST_REPLY_PASSCODE = 'lovspeaceiright'; // 懷夢管理密碼（可自行修改）
 
   const MANUAL_POOL_AMOUNT = 0;      // 1. 公開待用金額池目前剩多少（元）
   const MANUAL_POOL_GOAL = 2400;     // 2. 待用池進度條滿額基準（預設 2400 元）
@@ -428,7 +462,13 @@
   }
   initDailyPromptAndFeedback();
 
-  // ===== 旅人編號與常用稱呼（雲端依序發號 + 本地記憶） =====
+  function updateSecretCount() {
+    const el = document.getElementById('secretInput');
+    const counter = document.getElementById('secretCharCount');
+    if (el && counter) counter.innerText = el.value.length + ' / 500 字';
+  }
+
+  // ===== 旅人編號與常用稱呼（雲端防撞號 + 本地記憶 + 找回綁定） =====
   function getTravelerProfile() {
     try {
       const raw = localStorage.getItem('xinyu_traveler_profile');
@@ -470,6 +510,27 @@
     }
   }
 
+  async function allocateUniqueTravelerNumber() {
+    const res = await fetch(FIREBASE_DB_URL + '/travelers.json');
+    const travelersData = (await res.json()) || {};
+    const existingNums = Object.keys(travelersData).map(k => parseInt(k, 10)).filter(n => !isNaN(n));
+    const maxNum = existingNums.length ? Math.max(...existingNums) : 0;
+
+    const metaRes = await fetch(FIREBASE_DB_URL + '/meta/travelerCount.json');
+    const metaCount = parseInt((await metaRes.json()) || '0', 10) || 0;
+
+    let candidate = Math.max(maxNum, metaCount) + 1;
+    while (travelersData[String(candidate)]) {
+      candidate += 1;
+    }
+    await fetch(FIREBASE_DB_URL + '/meta/travelerCount.json', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(candidate)
+    });
+    return candidate;
+  }
+
   async function registerTraveler() {
     const nick = document.getElementById('regNicknameInput').value.trim();
     if (!nick) return alert('請先輸入你希望被稱呼的名字喔。');
@@ -480,14 +541,7 @@
     try {
       let profile = getTravelerProfile();
       if (!profile || !profile.number) {
-        const res = await fetch(FIREBASE_DB_URL + '/meta/travelerCount.json');
-        const currentCount = (await res.json()) || 0;
-        const nextNum = Number(currentCount) + 1;
-        await fetch(FIREBASE_DB_URL + '/meta/travelerCount.json', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(nextNum)
-        });
+        const nextNum = await allocateUniqueTravelerNumber();
         profile = { number: nextNum, nickname: nick };
         await fetch(FIREBASE_DB_URL + '/travelers/' + nextNum + '.json', {
           method: 'PUT',
@@ -514,347 +568,7 @@
     }
   }
 
-  async function editTravelerName() {
-    const profile = getTravelerProfile();
-    if (!profile) return;
-    const nextNick = prompt('請輸入新的常用稱呼（旅人編號會為你保留）：', profile.nickname);
-    if (nextNick === null) return;
-    const trimmed = nextNick.trim();
-    if (!trimmed) return alert('稱呼不能空白喔。');
-    profile.nickname = trimmed;
-    saveTravelerProfile(profile);
-    document.getElementById('memberNameInput').value = '';
-    document.getElementById('memberApplyNameInput').value = '';
-    renderTravelerState();
-    try {
-      await fetch(FIREBASE_DB_URL + '/travelers/' + profile.number + '.json', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nickname: trimmed, updatedAt: Date.now() })
-      });
-    } catch (e) {}
-  }
-  renderTravelerState();
-
-  // ===== 雲端星空：彼此看到心事、互相點亮微光、懷夢專屬回信 =====
-  function escapeHtml(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function formatTimeLabel(ts) {
-    if (!ts) return '';
-    const d = new Date(ts);
-    const m = d.getMonth() + 1;
-    const day = d.getDate();
-    const hh = String(d.getHours()).padStart(2, '0');
-    const mm = String(d.getMinutes()).padStart(2, '0');
-    return m + '/' + day + ' ' + hh + ':' + mm;
-  }
-
-  function getLitMap() {
-    try {
-      return JSON.parse(localStorage.getItem('xinyu_lit_stars') || '{}');
-    } catch (e) {
-      return {};
-    }
-  }
-
-  function setLitMap(map) {
-    try {
-      localStorage.setItem('xinyu_lit_stars', JSON.stringify(map));
-    } catch (e) {}
-  }
-
-  async function loadCloudStars() {
-    const listEl = document.getElementById('cloudStarsList');
-    try {
-      const res = await fetch(FIREBASE_DB_URL + '/stars.json');
-      const data = await res.json();
-      if (!data) {
-        listEl.innerHTML = '<div class="empty-stars">夜空目前還很安靜，歡迎到「流光秘語」寫下第一道微光。</div>';
-        return;
-      }
-      const entries = Object.keys(data).map(key => ({
-        id: key,
-        ...data[key]
-      })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-      const litMap = getLitMap();
-      listEl.innerHTML = entries.map(item => {
-        const author = escapeHtml(item.author || '遠方的旅人');
-        const text = escapeHtml(item.text || '');
-        const lights = Number(item.lights || 0);
-        const isLit = !!litMap[item.id];
-        const timeStr = formatTimeLabel(item.createdAt);
-        const replyHtml = item.hostReply
-          ? `<div class="host-reply-box">
-               <div class="host-reply-label">✦ 懷夢的星光回信</div>
-               <div>${escapeHtml(item.hostReply)}</div>
-             </div>`
-          : '';
-
-        return `
-          <div class="star-item" id="star-${item.id}">
-            <div class="star-meta">
-              <div class="tag" style="margin-bottom:0;">${author}</div>
-              <div class="star-time">${timeStr}</div>
-            </div>
-            <p style="font-size:14px; line-height:1.7; margin-top:8px; white-space:pre-line;">${text}</p>
-            ${replyHtml}
-            <div class="star-actions">
-              <button class="light-btn ${isLit ? 'lit' : ''}" onclick="toggleCloudLight('${item.id}', ${lights})">
-                ${isLit ? '✦ 已點亮微光' : '點亮一盞微光'}（${lights}）
-              </button>
-              <button class="host-reply-btn" onclick="openHostReply('${item.id}')">✦ 懷夢回覆</button>
-            </div>
-            <div id="replyEditor-${item.id}" class="reply-editor hidden">
-              <textarea id="replyInput-${item.id}" placeholder="寫下懷夢給這位旅人的專屬回信...">${escapeHtml(item.hostReply || '')}</textarea>
-              <button class="btn btn-small" onclick="saveCloudHostReply('${item.id}')">送出懷夢回信</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    } catch (e) {
-      listEl.innerHTML = '<div class="empty-stars">暫時無法連上星空，請點右上角「重新整理星空」再試一次。</div>';
-    }
-  }
-
-  async function submitSecret() {
-    const val = document.getElementById('secretInput').value.trim();
-    if (!val) return alert('旅人，先寫下一句心事，星空才會為你展開喔。');
-
-    const btn = document.getElementById('submitSecretBtn');
-    btn.disabled = true;
-    btn.innerText = '正在將心事送往星空...';
-
-    const author = getTravelerLabel() || '遠方的旅人';
-    try {
-      await fetch(FIREBASE_DB_URL + '/stars.json', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          author: author,
-          text: val,
-          lights: 1,
-          createdAt: Date.now()
-        })
-      });
-      document.getElementById('secretInput').value = '';
-      switchTab('stars');
-    } catch (e) {
-      alert('送出時網路有點不穩，請再按一次試試看喔。');
-    } finally {
-      btn.disabled = false;
-      btn.innerText = '將心事化為微光';
-    }
-  }
-
-  async function toggleCloudLight(starId, currentLights) {
-    const litMap = getLitMap();
-    const alreadyLit = !!litMap[starId];
-    const nextLights = alreadyLit ? Math.max(0, currentLights - 1) : currentLights + 1;
-    if (alreadyLit) {
-      delete litMap[starId];
-    } else {
-      litMap[starId] = true;
-    }
-    setLitMap(litMap);
-    try {
-      await fetch(FIREBASE_DB_URL + '/stars/' + starId + '.json', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lights: nextLights })
-      });
-      loadCloudStars();
-    } catch (e) {}
-  }
-
-  function isHostVerified() {
-    try {
-      if (sessionStorage.getItem('xinyu_host_ok') === '1') return true;
-    } catch (e) {}
-    const code = prompt('請輸入懷夢管理密碼，即可回覆這位旅人的星光：');
-    if (code === HOST_REPLY_PASSCODE) {
-      try { sessionStorage.setItem('xinyu_host_ok', '1'); } catch (e) {}
-      return true;
-    }
-    if (code !== null) alert('密碼不正確喔，只有懷夢本人可以開啟回覆框。');
-    return false;
-  }
-
-  function openHostReply(starId) {
-    if (!isHostVerified()) return;
-    const editor = document.getElementById('replyEditor-' + starId);
-    if (editor) editor.classList.toggle('hidden');
-  }
-
-  async function saveCloudHostReply(starId) {
-    const input = document.getElementById('replyInput-' + starId);
-    const val = input ? input.value.trim() : '';
-    if (!val) return alert('請先寫下要回覆旅人的話喔。');
-    try {
-      await fetch(FIREBASE_DB_URL + '/stars/' + starId + '.json', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ hostReply: val, repliedAt: Date.now() })
-      });
-      loadCloudStars();
-    } catch (e) {
-      alert('送出回覆時網路不穩，請再試一次喔。');
-    }
-  }
-
-  // ===== 既有核心功能 =====
-  let pendingAmount = 0;
-  let pendingPlanName = '';
-  let latestCopyText = '';
-
-  function showLatestRecord(text) {
-    latestCopyText = text;
-    const box = document.getElementById('latestRecord');
-    document.getElementById('latestRecordText').innerText = text;
-    box.classList.remove('hidden');
-  }
-
-  function copyLatestRecord() {
-    if (!latestCopyText) return;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(latestCopyText).then(() => {
-        alert('已複製申請內容！若裝置未自動開啟信箱，可直接貼上寄至 ' + ADMIN_EMAIL + '，或私訊官方 LINE（@716pmvnu）／IG 搜尋 lovspeaceiright。');
-      }).catch(() => {
-        alert('請手動長按上方紀錄文字複製，並寄至 ' + ADMIN_EMAIL + ' 喔。');
-      });
-    } else {
-      alert('請手動長按上方紀錄文字複製，並寄至 ' + ADMIN_EMAIL + ' 喔。');
-    }
-  }
-
-  function sendMailToAdmin(subject, bodyText) {
-    const mailtoUrl = 'mailto:' + encodeURIComponent(ADMIN_EMAIL) +
-      '?subject=' + encodeURIComponent(subject) +
-      '&body=' + encodeURIComponent(bodyText);
-    window.location.href = mailtoUrl;
-  }
-
-  function applyManualProgress() {
-    document.getElementById('poolText').innerText = MANUAL_POOL_AMOUNT.toLocaleString() + ' 元';
-    document.getElementById('poolBar').style.width = Math.min(100, (MANUAL_POOL_AMOUNT / MANUAL_POOL_GOAL) * 100) + '%';
-    document.getElementById('usedStatText').innerText = '已使用待用陪伴：' + MANUAL_USED_COUNT + ' 次（累計認購 ' + MANUAL_DONATED_TOTAL.toLocaleString() + ' 元）';
-
-    document.getElementById('karmaText').innerText = MANUAL_KARMA_AMOUNT.toLocaleString() + ' / 2,400 元';
-    document.getElementById('karmaBar').style.width = Math.min(100, (MANUAL_KARMA_AMOUNT / 2400) * 100) + '%';
-    if (MANUAL_KARMA_AMOUNT >= 2400) {
-      document.getElementById('unlockMsg').classList.remove('hidden');
-    } else {
-      document.getElementById('unlockMsg').classList.add('hidden');
-    }
-  }
-  applyManualProgress();
-
-  function initTheme() {
-    const h = new Date().getHours();
-    if (h >= 6 && h < 18) {
-      document.body.classList.add('day');
-      document.getElementById('modeLabel').innerText = '晨光';
-    }
-  }
-  initTheme();
-  function toggleMode() {
-    document.body.classList.toggle('day');
-    document.getElementById('modeLabel').innerText = document.body.classList.contains('day') ? '晨光' : '夜幕';
-  }
-  function switchTab(t) {
-    ['write','stars','flow'].forEach(id => {
-      document.getElementById('tab-'+id).classList.add('hidden');
-      document.getElementById('nav-'+id).classList.remove('active');
-      document.getElementById('mantra-'+id).classList.add('hidden');
-    });
-    document.getElementById('tab-'+t).classList.remove('hidden');
-    document.getElementById('nav-'+t).classList.add('active');
-    document.getElementById('mantra-'+t).classList.remove('hidden');
-    if (t === 'stars') {
-      loadCloudStars();
-    }
-    window.scrollTo(0, 0);
-  }
-  function openTransfer(amount, planName) {
-    pendingAmount = amount;
-    pendingPlanName = planName;
-    document.getElementById('selectedPlanLabel').innerText = '✦ ' + planName + ' — 匯款資訊';
-    document.getElementById('transferAmountText').innerText = amount.toLocaleString() + ' 元';
-    renderTravelerState();
-    document.getElementById('transferBox').classList.remove('hidden');
-  }
-  function confirmTransfer() {
-    const lastFive = document.getElementById('lastFiveInput').value.trim();
-    const memberName = document.getElementById('memberNameInput').value.trim();
-    const contact = document.getElementById('transferContactInput').value.trim();
-    if (!/^\d{5}$/.test(lastFive)) {
-      return alert('請輸入 5 碼數字的匯款後五碼喔。');
-    }
-    if (!memberName) {
-      return alert('請先填寫「旅人編號／常用稱呼」喔。');
-    }
-    if (!contact) {
-      return alert('請留下聯絡方式（LINE ID / IG / Email），方便對帳後回訊息通知你喔。');
-    }
-    const summary = '【暖光善緣認購｜待對帳】\n旅人身分：' + memberName +
-      '\n認購項目：' + pendingPlanName +
-      '\n匯款後五碼：' + lastFive +
-      '\n聯絡方式：' + contact +
-      '\n收款帳戶：396 街口支付 905468843';
-    showLatestRecord(summary);
-    alert('謝謝 ' + memberName + ' 的溫暖！即將開啟信箱寄送認購紀錄至 ' + ADMIN_EMAIL + '（若未自動開啟，可複製紀錄傳至官方 LINE @716pmvnu 或 IG 搜尋 lovspeaceiright），核對入帳後將通知並更新進度。');
-    sendMailToAdmin('【lovspeaceiright｜暖光善緣認購】' + memberName + ' - ' + pendingPlanName, summary);
-    document.getElementById('lastFiveInput').value = '';
-    document.getElementById('transferContactInput').value = '';
-    document.getElementById('transferBox').classList.add('hidden');
-  }
-  function bookSession() {
-    const memberName = document.getElementById('memberApplyNameInput').value.trim();
-    const contact = document.getElementById('contactInput').value.trim();
-    const w = document.getElementById('worryInput').value.trim();
-    const type = document.getElementById('sessionType').value;
-
-    if (!memberName) return alert('請填寫你的旅人編號／常用稱呼喔。');
-    if (!contact) return alert('請留下聯絡方式（LINE ID / IG / Email），核可後才能回訊息通知你喔。');
-    if (!w) return alert('請寫下內容方向、預約時段、預計地點等喔。');
-
-    let planTitle = '';
-    let extraNotice = '';
-    if (type === 'remote') {
-      planTitle = '一般陪伴 — 遠端 400 元／小時（平日為主）';
-      extraNotice = '核可通知後請於 24 小時內匯訂金 400 元（逾時未匯款視同自動釋出時段）；取消請於 24 小時前通知，臨時取消或延期不退款，遲到可保留時段但仍須支付全額。';
-    } else if (type === 'inperson') {
-      planTitle = '一般陪伴 — 實體 800 元／小時（假日為主，臺中市區公共場所）';
-      extraNotice = '核可通知後請於 24 小時內匯訂金 800 元（逾時未匯款視同自動釋出時段）；取消請於 24 小時前通知，臨時取消或延期不退款，遲到可保留時段但仍須支付全額。';
-    } else if (type === 'aid_remote') {
-      planTitle = '待用時數申請 — 遠端（免陪伴費，每人累計上限 2 小時）';
-      extraNotice = '每人累計上限 2 小時，免陪伴費，其餘費用各自負擔；取消請於 24 小時前通知。';
-    } else if (type === 'aid_inperson') {
-      planTitle = '待用時數申請 — 實體（免陪伴費，臺中市區公共場所，每人累計上限 2 小時）';
-      extraNotice = '每人累計上限 2 小時，免陪伴費，其餘費用各自負擔；取消請於 24 小時前通知。';
-    } else {
-      planTitle = '90 分鐘會面解鎖申請（需滿 2,400 元，免陪伴費，不限地區，餐費/車馬費由對方負擔）';
-      extraNotice = '需認購待用時數累積滿 2,400 元解鎖，免陪伴費，不限地區，餐費與車馬費等會面花費由對方負擔。';
-    }
-
-    const summary = '【懷夢伴行預約申請｜待核可】\n旅人身分：' + memberName +
-      '\n申請項目：' + planTitle +
-      '\n聯絡方式：' + contact +
-      '\n內容方向／時段／地點：' + w;
-
-    showLatestRecord(summary);
-    alert('已整理申請內容，即將開啟信箱寄至 ' + ADMIN_EMAIL + '（若未自動開啟，可複製紀錄傳至官方 LINE @716pmvnu 或 IG 搜尋 lovspeaceiright）！懷夢核可後將回訊息通知你。\n\n提醒：' + extraNotice);
-    sendMailToAdmin('【lovspeaceiright｜伴行預約申請】' + memberName + ' - ' + planTitle, summary);
-
-    document.getElementById('contactInput').value = '';
-    document.getElementById('worryInput').value = '';
-  }
-</script>
-</body>
-</html>
+  async function restoreTravelerProfile() {
+    const numStr = prompt('請輸入你原本的旅人編號數字（例如：1、2）：');
+    if (!numStr) return;
+    const num = parseInt(numStr.trim
