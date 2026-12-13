@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="心隅">
-<title>心隅 lovspeaceiright</title>
+<meta name="apple-mobile-web-app-title" content="lovspeaceiright">
+<title>lovspeaceiright</title>
 <link rel="apple-touch-icon" sizes="180x180" href="Icon.heic">
 <link rel="icon" type="image/heic" href="Icon.heic">
 <style>
@@ -36,17 +36,25 @@
     min-height: 100vh; transition: background 0.8s, color 0.8s;
     display: flex; flex-direction: column; align-items: center;
   }
-  .container { width: 100%; max-width: 440px; padding: 20px 20px 135px; flex: 1; }
+  .container { width: 100%; max-width: 440px; padding: 18px 20px 135px; flex: 1; }
   header {
-    width: 100%; max-width: 440px; padding: 18px 20px 8px;
-    display: flex; justify-content: space-between; align-items: center;
+    width: 100%; max-width: 440px; padding: 16px 20px 8px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
   }
-  .brand { font-size: 18px; letter-spacing: 3px; font-weight: 500; }
-  .brand span { color: var(--pink); font-size: 13px; letter-spacing: 1px; font-style: italic; margin-left: 6px; }
+  .brand-wrap {
+    display: flex; flex-direction: column; min-width: 0;
+  }
+  .brand {
+    font-size: 18px; letter-spacing: 2px; font-weight: 500; line-height: 1.3;
+  }
+  .brand-deco {
+    color: var(--pink); font-size: 11px; line-height: 1.45; margin-top: 3px;
+    word-break: break-all; opacity: 0.95;
+  }
   .mode-btn {
     background: var(--card); border: 1px solid var(--border); color: var(--sub);
     padding: 5px 12px; border-radius: 20px; font-size: 11px; cursor: pointer;
-    letter-spacing: 1px;
+    letter-spacing: 1px; flex-shrink: 0; margin-top: 2px;
   }
   .card {
     background: var(--card); border: 1px solid var(--border);
@@ -54,6 +62,9 @@
     backdrop-filter: blur(12px);
   }
   .tag { font-size: 12px; color: var(--pink); letter-spacing: 2px; margin-bottom: 8px; }
+  .date-badge {
+    font-size: 11.5px; color: var(--sub); letter-spacing: 1px; margin-bottom: 10px;
+  }
   .rule-list {
     font-size: 12.5px; color: var(--sub); line-height: 1.75;
     padding-left: 16px; margin-top: 6px;
@@ -71,12 +82,13 @@
     background: var(--pink); color: #fff; font-size: 14px; letter-spacing: 2px;
     margin-top: 14px; cursor: pointer; box-shadow: 0 4px 18px var(--pink-glow);
   }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
   .btn-outline {
     background: transparent; border: 1px solid var(--pink); color: var(--pink);
     box-shadow: none; margin-top: 10px;
   }
   .btn-small {
-    padding: 9px 14px; font-size: 12px; letter-spacing: 1px; margin-top: 10px;
+    padding: 8px 14px; font-size: 12px; letter-spacing: 1px; margin-top: 10px;
   }
   .star-item {
     padding: 16px; border-radius: 16px; background: var(--card);
@@ -85,11 +97,54 @@
   .star-special {
     border-color: var(--pink); box-shadow: 0 0 20px var(--pink-glow);
   }
+  .star-meta {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .star-time {
+    font-size: 11px; color: var(--sub); opacity: 0.8;
+  }
+  .star-actions {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px;
+  }
   .light-btn {
     background: none; border: 1px solid var(--border); color: var(--sub);
-    padding: 6px 14px; border-radius: 15px; font-size: 12px; margin-top: 10px; cursor: pointer;
+    padding: 6px 14px; border-radius: 15px; font-size: 12px; cursor: pointer;
   }
   .light-btn.lit { border-color: var(--pink); color: var(--pink); }
+  .host-reply-btn {
+    background: none; border: 1px dashed var(--border); color: var(--sub);
+    padding: 6px 12px; border-radius: 15px; font-size: 11.5px; cursor: pointer;
+  }
+  .host-reply-btn:hover { border-color: var(--pink); color: var(--pink); }
+  .host-reply-box {
+    margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+    background: rgba(232, 165, 178, 0.08); border-left: 3px solid var(--pink);
+    font-size: 13.5px; line-height: 1.65; white-space: pre-line;
+  }
+  .host-reply-label {
+    font-size: 11.5px; color: var(--pink); letter-spacing: 1.5px; margin-bottom: 4px;
+  }
+  .reply-editor {
+    margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
+  }
+  .reply-editor textarea {
+    height: 76px; font-size: 13.5px; padding: 10px;
+  }
+  .passport-badge {
+    display: inline-block; padding: 6px 14px; border-radius: 20px;
+    background: rgba(232, 165, 178, 0.14); border: 1px solid var(--pink);
+    color: var(--pink); font-size: 13px; letter-spacing: 1px; margin: 8px 0;
+  }
+  .stars-toolbar {
+    display: flex; justify-content: space-between; align-items: center; margin-top: 6px;
+  }
+  .refresh-btn {
+    background: none; border: 1px solid var(--border); color: var(--sub);
+    padding: 4px 10px; border-radius: 14px; font-size: 11px; cursor: pointer;
+  }
+  .empty-stars {
+    text-align: center; color: var(--sub); font-size: 13px; padding: 24px 12px; line-height: 1.7;
+  }
   .bottom-area {
     position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
     width: 100%; max-width: 440px;
@@ -153,7 +208,10 @@
 </head>
 <body>
   <header>
-    <div class="brand">心隅 <span>lovspeaceiright</span></div>
+    <div class="brand-wrap">
+      <div class="brand">lovspeaceiright</div>
+      <div class="brand-deco">. ᕀ𓂋᜔˖ ₊ ˚₊‧꒰ა𛰙᭜𖫴𖫰𖫱𖫳𖫲𖫲𖫳𖫴𖫰𖫱꛰ᩝ︪᭜𖫴𖫰𖫱𖫳𖫲𖫲𖫳𖫴𖫰𖫱꛰ᩝ𛰚໒꒱ ‧₊꙳</div>
+    </div>
     <button class="mode-btn" onclick="toggleMode()" id="modeLabel">夜幕</button>
   </header>
 
@@ -162,36 +220,52 @@
     <div id="tab-write">
       <div class="card">
         <div class="tag">✦ 流光秘語</div>
-        <div class="question">今晚，有哪一個瞬間讓你覺得「還好有撐過來」，或其實「好想有人陪我說說話」？</div>
-        <textarea id="secretInput" placeholder="寫下只有自己與星空知道的心事..."></textarea>
-        <button class="btn" onclick="submitSecret()">將心事化為微光</button>
+        <div class="date-badge" id="dailyDateLabel">116 年 1 月 · 今日秘語</div>
+        <div class="question" id="dailyQuestion">今晚，有哪一個瞬間讓你覺得「還好有撐過來」，或其實「好想有人陪我說說話」？</div>
+        <textarea id="secretInput" placeholder="寫下想分享到星空的微光心事（送出後旅人們可彼此看到並點亮微光）..."></textarea>
+        <button class="btn" id="submitSecretBtn" onclick="submitSecret()">將心事化為微光</button>
       </div>
     </div>
 
-    <!-- 分頁 2：微光共處 -->
+    <!-- 分頁 2：微光共處（全站雲端即時同步） -->
     <div id="tab-stars" class="hidden">
-      <div class="tag" style="margin-top:6px;">✦ 微光共處</div>
+      <div class="stars-toolbar">
+        <div class="tag" style="margin-bottom:0;">✦ 微光共處</div>
+        <button class="refresh-btn" onclick="loadCloudStars()">↻ 重新整理星空</button>
+      </div>
+
+      <!-- 每日不同的懷夢回饋 -->
       <div class="star-item star-special">
-        <div class="tag">✦ 懷夢 · 守夜星光</div>
-        <p style="font-size:14px; line-height:1.7;">晚安，旅人。如果你今晚覺得有些孤單或迷惘，沒關係的，慢慢走就好。這片星空一直都在，我也一直都在這裡陪你說。</p>
+        <div class="tag">✦ 懷夢 · 守夜星光（今日回饋）</div>
+        <p id="dailyHostFeedback" style="font-size:14px; line-height:1.7;">晚安，旅人。如果你今晚覺得有些孤單或迷惘，沒關係的，慢慢走就好。這片星空一直都在，我也一直都在這裡陪你說。</p>
       </div>
-      <div id="myStar" class="star-item hidden">
-        <div class="tag">剛剛點亮的微光（你的心事）</div>
-        <p id="myStarText" style="font-size:14px; line-height:1.7;"></p>
-        <button class="light-btn lit">✦ 微光已點亮</button>
-      </div>
-      <div class="star-item">
-        <div class="tag">遠方的旅人</div>
-        <p style="font-size:14px; line-height:1.7;">換了新環境有點適應不良，怕自己做得不夠好，但還是想告訴自己要慢慢地試試看。</p>
-        <button class="light-btn" onclick="toggleLight(this)">點亮一盞微光</button>
+
+      <!-- 雲端星光列表容器 -->
+      <div id="cloudStarsList">
+        <div class="empty-stars">正在讀取夜空中的微光...</div>
       </div>
     </div>
 
-    <!-- 分頁 3：心隅 / 暖光善緣 / 懷夢伴行 -->
-    <div id="tab-corner" class="hidden">
+    <!-- 分頁 3：心流 / 旅人通行證 / 暖光善緣 / 懷夢伴行 -->
+    <div id="tab-flow" class="hidden">
+      <!-- 旅人通行證（雲端統一發號 + 自動記住常用稱呼） -->
       <div class="card">
-        <div class="tag">✦ 心隅</div>
-        <p style="font-size:14px; color:var(--sub); line-height:1.7;">歡迎回來，旅人。<br>願無論身處何方，都能全然安住。</p>
+        <div class="tag">✦ 心流 · 旅人通行證</div>
+        <p style="font-size:14px; color:var(--sub); line-height:1.7;" id="welcomeText">歡迎來到 lovspeaceiright，旅人。<br>願無論身處何方，都能全然安住。</p>
+
+        <!-- 未註冊狀態 -->
+        <div id="registerBox">
+          <div class="field-hint">第一次來到 lovspeaceiright 嗎？留下你希望被稱呼的名字，系統會為你記住常用稱呼並發放全站專屬旅人編號，方便日後認購對帳與伴行預約：</div>
+          <input type="text" id="regNicknameInput" placeholder="輸入你的常用稱呼（例如：小雨、阿哲）">
+          <button class="btn btn-small" id="regBtn" onclick="registerTraveler()">領取我的旅人編號</button>
+        </div>
+
+        <!-- 已註冊狀態 -->
+        <div id="registeredBox" class="hidden">
+          <div class="passport-badge" id="passportDisplay">第 1 位旅人</div>
+          <div class="field-hint">系統已記住你的旅人編號與常用稱呼，下方認購、預約表單與星光留言都會自動帶入。</div>
+          <button class="btn btn-outline btn-small" onclick="editTravelerName()">修改常用稱呼</button>
+        </div>
       </div>
 
       <!-- 暖光善緣 -->
@@ -202,7 +276,6 @@
           <li>待用池與個人解鎖進度由管理端核對入帳後更新。</li>
         </ul>
 
-        <!-- 進度與數字由管理端控制（可修改下方手動設定數值） -->
         <div class="stat-row">
           <span>公開待用金額池：</span>
           <strong style="color:var(--pink);" id="poolText">0 元</strong>
@@ -225,10 +298,10 @@
             機構代碼：396（街口支付）
             轉帳帳號：905468843
             匯款金額：<strong id="transferAmountText" style="color:var(--pink);">0 元</strong>
-            匯款完成後請填寫 5 碼數字「匯款後五碼」、「會員名稱」與「聯絡方式」，系統將整理信件寄至 lovspeaceiright@gmail.com 供核對入帳與通知。
+            匯款完成後請填寫 5 碼數字「匯款後五碼」、「旅人編號／稱呼」與「聯絡方式」，系統將整理信件寄至 lovspeaceiright@gmail.com 供核對入帳與通知。
           </div>
           <input type="text" id="lastFiveInput" inputmode="numeric" maxlength="5" placeholder="匯款後五碼（5 碼數字）">
-          <input type="text" id="memberNameInput" placeholder="會員名稱">
+          <input type="text" id="memberNameInput" placeholder="旅人編號／常用稱呼">
           <input type="text" id="transferContactInput" placeholder="聯絡方式（LINE ID / IG / Email，方便對帳後通知你）">
           <button class="btn" onclick="confirmTransfer()">送出匯款資訊（寄信通知對帳）</button>
         </div>
@@ -252,7 +325,7 @@
           <option value="aid_inperson">待用時數申請 — 實體（免陪伴費，臺中市區公共場所，每人累計上限 2 小時）</option>
           <option value="meeting">90 分鐘會面解鎖申請（需滿 2,400 元，免陪伴費，不限地區，餐費/車馬費由對方負擔）</option>
         </select>
-        <input type="text" id="memberApplyNameInput" placeholder="會員名稱／稱呼">
+        <input type="text" id="memberApplyNameInput" placeholder="旅人編號／常用稱呼">
         <input type="text" id="contactInput" placeholder="聯絡方式（LINE ID / IG / Email，核可後將回訊通知）">
         <input type="text" id="worryInput" placeholder="請寫下內容方向、預約時段、預計地點等...">
         <div class="field-hint">實體陪伴與待用實體陪伴皆安排於臺中市區明亮安全的公共場所；若申請會面，請一併寫明所在縣市、方便日期與公共場所偏好。</div>
@@ -281,23 +354,361 @@
     <nav class="nav">
       <button class="active" id="nav-write" onclick="switchTab('write')">流光秘語</button>
       <button id="nav-stars" onclick="switchTab('stars')">微光共處</button>
-      <button id="nav-corner" onclick="switchTab('corner')">心隅</button>
+      <button id="nav-flow" onclick="switchTab('flow')">心流</button>
     </nav>
     <div class="mantra-line home" id="mantra-write">lovspeaceiright</div>
     <div class="mantra-line hidden" id="mantra-stars">流淌於光愛之河，心靈如水般流淌</div>
-    <div class="mantra-line hidden" id="mantra-corner">Not all those who wander are lost.</div>
+    <div class="mantra-line hidden" id="mantra-flow">Not all those who wander are lost.</div>
   </div>
 
 <script>
-  // ===== 管理端手動控制數值區 =====
+  // ============================================================
+  // ★★★ 【懷夢專屬｜數值與密碼更新區】（只要改這幾行數字就好） ★★★
+  // ============================================================
+  const FIREBASE_DB_URL = 'https://lovspeaceiright-sprite-lunaria-default-rtdb.asia-southeast1.firebasedatabase.app';
   const ADMIN_EMAIL = 'lovspeaceiright@gmail.com';
-  const MANUAL_POOL_AMOUNT = 0;      // 公開待用金額池（元）
-  const MANUAL_POOL_GOAL = 2400;     // 待用池進度條基準（元）
-  const MANUAL_USED_COUNT = 0;       // 已使用待用陪伴次數
-  const MANUAL_DONATED_TOTAL = 0;    // 累計認購金額（元）
-  const MANUAL_KARMA_AMOUNT = 0;     // 個人會面解鎖累積金額（元，滿 2,400 解鎖）
-  // =================================
+  const HOST_REPLY_PASSCODE = 'lovspeaceiright'; // 懷夢回覆星光時的驗證密碼（可自行修改）
 
+  const MANUAL_POOL_AMOUNT = 0;      // 1. 公開待用金額池目前剩多少（元）
+  const MANUAL_POOL_GOAL = 2400;     // 2. 待用池進度條滿額基準（預設 2400 元）
+  const MANUAL_USED_COUNT = 0;       // 3. 累計已使用待用陪伴幾次
+  const MANUAL_DONATED_TOTAL = 0;    // 4. 累計總共認購了多少元
+  const MANUAL_KARMA_AMOUNT = 0;     // 5. 個人會面解鎖累積金額（滿 2400 解鎖）
+  // ============================================================
+
+  // ===== 116 年（2027 年）1 月份 31 天每日秘語題目與懷夢回饋 =====
+  const JAN_2027_PROMPTS = [
+    { q: "1月1日｜新的一年第一天，如果不用急著許下宏大的願望，你最想對自己說哪一句溫柔的話？", f: "晚安，旅人。新的一天不需要立刻變得很厲害，只要你還願意好好呼吸、慢慢往前，就已經很棒了。" },
+    { q: "1月2日｜今天有沒有哪一個很小的瞬間，讓你覺得心裡稍微鬆了一口氣？", f: "那些別人看不見的小小喘息，其實都是你替自己存下來的微光。今晚好好休息吧。" },
+    { q: "1月3日｜最近是不是常把「應該」掛在嘴邊？如果今天只做一件「我想」的事，會是什麼？", f: "你已經很努力照顧別人的期待了，今晚把時間留給自己一點點，沒關係的。" },
+    { q: "1月4日｜如果把今天的情緒比喻成一種天氣，你心裡的天空現在是什麼樣子？", f: "不管是晴天、多雲還是下著毛毛雨，這片星空都會安靜地陪著你等雲散開。" },
+    { q: "1月5日｜有沒有一句話你一直想對某個人說，卻總是吞了回去？寫在這裡吧。", f: "有些話說不出口也沒關係，把它交給夜空保管，你的心就不用背得那麼重了。" },
+    { q: "1月6日｜今天身體有沒有哪裡覺得緊繃或疲憊？試著深呼吸一次，聽聽它想告訴你什麼。", f: "身體比大腦更誠實，累了就讓自己靠岸一會兒，我在這裡陪你。" },
+    { q: "1月7日｜回想過去這一週，有哪一件小事其實你做得比自己想像中還要好？", f: "你常常對自己太嚴格了，其實你走過的每一步都算數，真的已經很不容易了。" },
+    { q: "1月8日｜如果今晚有一盞只為你亮著的小夜燈，你希望它照亮你心裡的哪個角落？", f: "即使在最安靜的夜裡，你也不是一個人。這盞微光會一直為你留著。" },
+    { q: "1月9日｜週末的夜晚，有沒有什麼聲音、味道或畫面，能讓你感覺到「安心」？", f: "願你身邊總有讓你感到安全的人事物；如果暫時沒有，lovspeaceiright 永遠是你的避風港。" },
+    { q: "1月10日｜最近有沒有一件事讓你反覆糾結？如果把決定權交給明天的自己，今晚先放過自己好嗎？", f: "想不通的事就先交給睡眠吧，明天的你會帶著新的力氣醒來的。" },
+    { q: "1月11日｜在人來人往的生活裡，你有多久沒有好好問自己一句：「你還好嗎？」", f: "現在換我輕輕問你一聲：今天辛苦了，你還好嗎？想說什麼都可以寫下來。" },
+    { q: "1月12日｜有沒有哪個時刻，你其實很需要一個擁抱或一句「我懂」，卻假裝自己沒事？", f: "在這裡不需要假裝堅強，你的脆弱與疲憊都是可以被溫柔接住的。" },
+    { q: "1月13日｜一月中旬了，給這幾天努力生活的自己打個分數吧——無論幾分，都值得一個肯定。", f: "只要你今天平安度過了，在我眼裡就是滿分。晚安，勇敢的旅人。" },
+    { q: "1月14日｜如果可以暫時關掉外界所有的聲音十分鐘，你最想在安靜裡做什麼？", f: "世界很吵，但你的內心可以有一座安靜的小房間。隨時回來坐坐吧。" },
+    { q: "1月15日｜今天有沒有遇見什麼讓你覺得溫暖的小細節，哪怕只是一杯熱飲或一陣微風？", f: "能看見微小美好的人，心裡一定也住著溫柔。謝謝你把這份暖意留在這裡。" },
+    { q: "1月16日｜面對還沒發生的未來，你現在最擔心的是什麼？把它寫下來交給星空吧。", f: "未來的路我們一步一步走就好，今晚先不用替明天的事煩惱，我陪你。" },
+    { q: "1月17日｜有沒有哪一份關係或責任，讓你覺得自己一直在付出、卻忘了替自己充電？", f: "愛別人之前，記得先留一半的溫柔給自己。你值得被好好對待。" },
+    { q: "1月18日｜今天有沒有哪個瞬間，你覺得「雖然有點難，但我還是撐過來了」？", f: "每一次你以為撐不過去的時候，其實你都默默走過來了。為這樣的自己驕傲吧。" },
+    { q: "1月19日｜如果把現在的心情寫成一張不寄出的明信片，你想寄給哪個時期的自己？", f: "無論過去的你經歷了什麼，現在的你都已經帶著那些故事走到了這裡，很棒了。" },
+    { q: "1月20日｜天氣漸漸變冷的季節裡，今天有好好吃飯、好好替自己保暖嗎？", f: "照顧好自己的三餐與睡眠，就是最實際的愛自己。今晚早點窩進被窩吧。" },
+    { q: "1月21日｜有沒有一首歌或一句話，總能在你快要掉眼淚的時候接住你？", f: "想哭的時候就哭出來吧，眼淚也是心靈在排毒。這片星空會安靜地陪著你。" },
+    { q: "1月22日｜最近有沒有什麼事情讓你覺得委屈，卻不知道該從何說起？", f: "不用整理得很有條理也沒關係，想到什麼就寫什麼，我都在聽。" },
+    { q: "1月23日｜如果明天醒來可以少掉一件煩惱，你最希望哪一件事先變輕鬆？", f: "願明天的風把你的煩惱吹散一點點，今晚先安心地睡個好覺。" },
+    { q: "1月24日｜在別人的眼裡你可能很懂事，但此刻在這裡，你最想任性一次的是什麼？", f: "偶爾任性、偶爾不想懂事一點錯也沒有，你本來就有權利做最真實的自己。" },
+    { q: "1月25日｜一月快進入尾聲了，有沒有哪個瞬間讓你覺得自己比去年更了解自己一點？", f: "懂得傾聽自己內心的聲音，就是最珍貴的成長。你正在往更安穩的地方走。" },
+    { q: "1月26日｜今天有沒有誰的一句話或一個眼神，不小心刺痛了你？把不舒服留在這裡吧。", f: "別人的無心或情緒不是你的錯，把不屬於你的重量卸下來，好好抱抱自己。" },
+    { q: "1月27日｜如果現在有一個完全不會評價你的人坐在對面，你最想跟他聊什麼？", f: "在這裡沒有對錯也沒有批判，只有安靜的陪伴。你說的每一句話都有意義。" },
+    { q: "1月28日｜今晚睡前，試著找出一件「今天還算不錯」的小事，當作送給自己的晚安禮物。", f: "哪怕只是「今天有準時喝水」也算數。謝謝你今天也好好陪伴了自己。" },
+    { q: "1月29日｜面對即將到來的假期或新節奏，你心裡是期待比較多，還是有些緊張？", f: "無論是期待還是緊張，都照著自己的步調來就好，不用勉強自己跟別人一樣。" },
+    { q: "1月30日｜如果用三個詞形容你這個一月的心情，會是哪三個詞呢？", f: "這三個詞都是你真實活過的印記。謝謝你把一月的故事帶進這裡。" },
+    { q: "1月31日｜一月的最後一晚，對這一個月努力撐住、努力生活的自己說聲謝謝吧。", f: "一月辛苦了，旅人。無論這個月過得如何，你都平安走到了終點。二月我們也一起慢慢走。" }
+  ];
+
+  function initDailyPromptAndFeedback() {
+    const now = new Date();
+    const month = now.getMonth() + 1;
+    const day = now.getDate();
+    const idx = (day - 1) % JAN_2027_PROMPTS.length;
+    const item = JAN_2027_PROMPTS[idx];
+
+    if (now.getFullYear() === 2027 && month === 1) {
+      document.getElementById('dailyDateLabel').innerText = '116 年 1 月 ' + day + ' 日 · 今日秘語';
+    } else {
+      document.getElementById('dailyDateLabel').innerText = '116 年一月秘語選輯 · 第 ' + day + ' 篇';
+    }
+    document.getElementById('dailyQuestion').innerText = item.q;
+    document.getElementById('dailyHostFeedback').innerText = item.f;
+  }
+  initDailyPromptAndFeedback();
+
+  // ===== 旅人編號與常用稱呼（雲端依序發號 + 本地記憶） =====
+  function getTravelerProfile() {
+    try {
+      const raw = localStorage.getItem('xinyu_traveler_profile');
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveTravelerProfile(profile) {
+    try {
+      localStorage.setItem('xinyu_traveler_profile', JSON.stringify(profile));
+    } catch (e) {}
+  }
+
+  function getTravelerLabel() {
+    const p = getTravelerProfile();
+    if (p && p.number && p.nickname) {
+      return '第 ' + p.number + ' 位旅人 · ' + p.nickname;
+    }
+    return '';
+  }
+
+  function renderTravelerState() {
+    const label = getTravelerLabel();
+    if (label) {
+      document.getElementById('welcomeText').innerHTML = '歡迎來到 lovspeaceiright，<strong style="color:var(--pink);">' + escapeHtml(label) + '</strong>。<br>願無論身處何方，都能全然安住。';
+      document.getElementById('passportDisplay').innerText = '✦ ' + label;
+      document.getElementById('registerBox').classList.add('hidden');
+      document.getElementById('registeredBox').classList.remove('hidden');
+
+      const transferName = document.getElementById('memberNameInput');
+      const applyName = document.getElementById('memberApplyNameInput');
+      if (transferName && !transferName.value) transferName.value = label;
+      if (applyName && !applyName.value) applyName.value = label;
+    } else {
+      document.getElementById('registerBox').classList.remove('hidden');
+      document.getElementById('registeredBox').classList.add('hidden');
+    }
+  }
+
+  async function registerTraveler() {
+    const nick = document.getElementById('regNicknameInput').value.trim();
+    if (!nick) return alert('請先輸入你希望被稱呼的名字喔。');
+    const btn = document.getElementById('regBtn');
+    btn.disabled = true;
+    btn.innerText = '正在發放專屬旅人編號...';
+
+    try {
+      let profile = getTravelerProfile();
+      if (!profile || !profile.number) {
+        const res = await fetch(FIREBASE_DB_URL + '/meta/travelerCount.json');
+        const currentCount = (await res.json()) || 0;
+        const nextNum = Number(currentCount) + 1;
+        await fetch(FIREBASE_DB_URL + '/meta/travelerCount.json', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(nextNum)
+        });
+        profile = { number: nextNum, nickname: nick };
+        await fetch(FIREBASE_DB_URL + '/travelers/' + nextNum + '.json', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ number: nextNum, nickname: nick, updatedAt: Date.now() })
+        });
+      } else {
+        profile.nickname = nick;
+        await fetch(FIREBASE_DB_URL + '/travelers/' + profile.number + '.json', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nickname: nick, updatedAt: Date.now() })
+        });
+      }
+      saveTravelerProfile(profile);
+      document.getElementById('regNicknameInput').value = '';
+      renderTravelerState();
+      alert('歡迎來到 lovspeaceiright，第 ' + profile.number + ' 位旅人 · ' + profile.nickname + '！系統已記住你的專屬編號與常用稱呼。');
+    } catch (err) {
+      alert('網路連線稍慢，請再試一次看看喔。');
+    } finally {
+      btn.disabled = false;
+      btn.innerText = '領取我的旅人編號';
+    }
+  }
+
+  async function editTravelerName() {
+    const profile = getTravelerProfile();
+    if (!profile) return;
+    const nextNick = prompt('請輸入新的常用稱呼（旅人編號會為你保留）：', profile.nickname);
+    if (nextNick === null) return;
+    const trimmed = nextNick.trim();
+    if (!trimmed) return alert('稱呼不能空白喔。');
+    profile.nickname = trimmed;
+    saveTravelerProfile(profile);
+    document.getElementById('memberNameInput').value = '';
+    document.getElementById('memberApplyNameInput').value = '';
+    renderTravelerState();
+    try {
+      await fetch(FIREBASE_DB_URL + '/travelers/' + profile.number + '.json', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nickname: trimmed, updatedAt: Date.now() })
+      });
+    } catch (e) {}
+  }
+  renderTravelerState();
+
+  // ===== 雲端星空：彼此看到心事、互相點亮微光、懷夢專屬回信 =====
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatTimeLabel(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    const m = d.getMonth() + 1;
+    const day = d.getDate();
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    return m + '/' + day + ' ' + hh + ':' + mm;
+  }
+
+  function getLitMap() {
+    try {
+      return JSON.parse(localStorage.getItem('xinyu_lit_stars') || '{}');
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function setLitMap(map) {
+    try {
+      localStorage.setItem('xinyu_lit_stars', JSON.stringify(map));
+    } catch (e) {}
+  }
+
+  async function loadCloudStars() {
+    const listEl = document.getElementById('cloudStarsList');
+    try {
+      const res = await fetch(FIREBASE_DB_URL + '/stars.json');
+      const data = await res.json();
+      if (!data) {
+        listEl.innerHTML = '<div class="empty-stars">夜空目前還很安靜，歡迎到「流光秘語」寫下第一道微光。</div>';
+        return;
+      }
+      const entries = Object.keys(data).map(key => ({
+        id: key,
+        ...data[key]
+      })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      const litMap = getLitMap();
+      listEl.innerHTML = entries.map(item => {
+        const author = escapeHtml(item.author || '遠方的旅人');
+        const text = escapeHtml(item.text || '');
+        const lights = Number(item.lights || 0);
+        const isLit = !!litMap[item.id];
+        const timeStr = formatTimeLabel(item.createdAt);
+        const replyHtml = item.hostReply
+          ? `<div class="host-reply-box">
+               <div class="host-reply-label">✦ 懷夢的星光回信</div>
+               <div>${escapeHtml(item.hostReply)}</div>
+             </div>`
+          : '';
+
+        return `
+          <div class="star-item" id="star-${item.id}">
+            <div class="star-meta">
+              <div class="tag" style="margin-bottom:0;">${author}</div>
+              <div class="star-time">${timeStr}</div>
+            </div>
+            <p style="font-size:14px; line-height:1.7; margin-top:8px; white-space:pre-line;">${text}</p>
+            ${replyHtml}
+            <div class="star-actions">
+              <button class="light-btn ${isLit ? 'lit' : ''}" onclick="toggleCloudLight('${item.id}', ${lights})">
+                ${isLit ? '✦ 已點亮微光' : '點亮一盞微光'}（${lights}）
+              </button>
+              <button class="host-reply-btn" onclick="openHostReply('${item.id}')">✦ 懷夢回覆</button>
+            </div>
+            <div id="replyEditor-${item.id}" class="reply-editor hidden">
+              <textarea id="replyInput-${item.id}" placeholder="寫下懷夢給這位旅人的專屬回信...">${escapeHtml(item.hostReply || '')}</textarea>
+              <button class="btn btn-small" onclick="saveCloudHostReply('${item.id}')">送出懷夢回信</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    } catch (e) {
+      listEl.innerHTML = '<div class="empty-stars">暫時無法連上星空，請點右上角「重新整理星空」再試一次。</div>';
+    }
+  }
+
+  async function submitSecret() {
+    const val = document.getElementById('secretInput').value.trim();
+    if (!val) return alert('旅人，先寫下一句心事，星空才會為你展開喔。');
+
+    const btn = document.getElementById('submitSecretBtn');
+    btn.disabled = true;
+    btn.innerText = '正在將心事送往星空...';
+
+    const author = getTravelerLabel() || '遠方的旅人';
+    try {
+      await fetch(FIREBASE_DB_URL + '/stars.json', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          author: author,
+          text: val,
+          lights: 1,
+          createdAt: Date.now()
+        })
+      });
+      document.getElementById('secretInput').value = '';
+      switchTab('stars');
+    } catch (e) {
+      alert('送出時網路有點不穩，請再按一次試試看喔。');
+    } finally {
+      btn.disabled = false;
+      btn.innerText = '將心事化為微光';
+    }
+  }
+
+  async function toggleCloudLight(starId, currentLights) {
+    const litMap = getLitMap();
+    const alreadyLit = !!litMap[starId];
+    const nextLights = alreadyLit ? Math.max(0, currentLights - 1) : currentLights + 1;
+    if (alreadyLit) {
+      delete litMap[starId];
+    } else {
+      litMap[starId] = true;
+    }
+    setLitMap(litMap);
+    try {
+      await fetch(FIREBASE_DB_URL + '/stars/' + starId + '.json', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lights: nextLights })
+      });
+      loadCloudStars();
+    } catch (e) {}
+  }
+
+  function isHostVerified() {
+    try {
+      if (sessionStorage.getItem('xinyu_host_ok') === '1') return true;
+    } catch (e) {}
+    const code = prompt('請輸入懷夢管理密碼，即可回覆這位旅人的星光：');
+    if (code === HOST_REPLY_PASSCODE) {
+      try { sessionStorage.setItem('xinyu_host_ok', '1'); } catch (e) {}
+      return true;
+    }
+    if (code !== null) alert('密碼不正確喔，只有懷夢本人可以開啟回覆框。');
+    return false;
+  }
+
+  function openHostReply(starId) {
+    if (!isHostVerified()) return;
+    const editor = document.getElementById('replyEditor-' + starId);
+    if (editor) editor.classList.toggle('hidden');
+  }
+
+  async function saveCloudHostReply(starId) {
+    const input = document.getElementById('replyInput-' + starId);
+    const val = input ? input.value.trim() : '';
+    if (!val) return alert('請先寫下要回覆旅人的話喔。');
+    try {
+      await fetch(FIREBASE_DB_URL + '/stars/' + starId + '.json', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ hostReply: val, repliedAt: Date.now() })
+      });
+      loadCloudStars();
+    } catch (e) {
+      alert('送出回覆時網路不穩，請再試一次喔。');
+    }
+  }
+
+  // ===== 既有核心功能 =====
   let pendingAmount = 0;
   let pendingPlanName = '';
   let latestCopyText = '';
@@ -356,12 +767,8 @@
     document.body.classList.toggle('day');
     document.getElementById('modeLabel').innerText = document.body.classList.contains('day') ? '晨光' : '夜幕';
   }
-  function toggleLight(btn) {
-    btn.classList.toggle('lit');
-    btn.innerText = btn.classList.contains('lit') ? '✦ 已為你點亮微光' : '點亮一盞微光';
-  }
   function switchTab(t) {
-    ['write','stars','corner'].forEach(id => {
+    ['write','stars','flow'].forEach(id => {
       document.getElementById('tab-'+id).classList.add('hidden');
       document.getElementById('nav-'+id).classList.remove('active');
       document.getElementById('mantra-'+id).classList.add('hidden');
@@ -369,21 +776,17 @@
     document.getElementById('tab-'+t).classList.remove('hidden');
     document.getElementById('nav-'+t).classList.add('active');
     document.getElementById('mantra-'+t).classList.remove('hidden');
+    if (t === 'stars') {
+      loadCloudStars();
+    }
     window.scrollTo(0, 0);
-  }
-  function submitSecret() {
-    const val = document.getElementById('secretInput').value.trim();
-    if (!val) return alert('旅人，先寫下一句心事，星空才會為你展開喔。');
-    document.getElementById('myStarText').innerText = val;
-    document.getElementById('myStar').classList.remove('hidden');
-    document.getElementById('secretInput').value = '';
-    switchTab('stars');
   }
   function openTransfer(amount, planName) {
     pendingAmount = amount;
     pendingPlanName = planName;
     document.getElementById('selectedPlanLabel').innerText = '✦ ' + planName + ' — 匯款資訊';
     document.getElementById('transferAmountText').innerText = amount.toLocaleString() + ' 元';
+    renderTravelerState();
     document.getElementById('transferBox').classList.remove('hidden');
   }
   function confirmTransfer() {
@@ -394,21 +797,20 @@
       return alert('請輸入 5 碼數字的匯款後五碼喔。');
     }
     if (!memberName) {
-      return alert('請先填寫「會員名稱」喔。');
+      return alert('請先填寫「旅人編號／常用稱呼」喔。');
     }
     if (!contact) {
       return alert('請留下聯絡方式（LINE ID / IG / Email），方便對帳後回訊息通知你喔。');
     }
-    const summary = '【暖光善緣認購｜待對帳】\n會員名稱：' + memberName +
+    const summary = '【暖光善緣認購｜待對帳】\n旅人身分：' + memberName +
       '\n認購項目：' + pendingPlanName +
       '\n匯款後五碼：' + lastFive +
       '\n聯絡方式：' + contact +
       '\n收款帳戶：396 街口支付 905468843';
     showLatestRecord(summary);
     alert('謝謝 ' + memberName + ' 的溫暖！即將開啟信箱寄送認購紀錄至 ' + ADMIN_EMAIL + '（若未自動開啟，可複製紀錄傳至官方 LINE @716pmvnu 或 IG 搜尋 lovspeaceiright），核對入帳後將通知並更新進度。');
-    sendMailToAdmin('【心隅｜暖光善緣認購】' + memberName + ' - ' + pendingPlanName, summary);
+    sendMailToAdmin('【lovspeaceiright｜暖光善緣認購】' + memberName + ' - ' + pendingPlanName, summary);
     document.getElementById('lastFiveInput').value = '';
-    document.getElementById('memberNameInput').value = '';
     document.getElementById('transferContactInput').value = '';
     document.getElementById('transferBox').classList.add('hidden');
   }
@@ -418,7 +820,7 @@
     const w = document.getElementById('worryInput').value.trim();
     const type = document.getElementById('sessionType').value;
 
-    if (!memberName) return alert('請填寫你的會員名稱／稱呼喔。');
+    if (!memberName) return alert('請填寫你的旅人編號／常用稱呼喔。');
     if (!contact) return alert('請留下聯絡方式（LINE ID / IG / Email），核可後才能回訊息通知你喔。');
     if (!w) return alert('請寫下內容方向、預約時段、預計地點等喔。');
 
@@ -441,16 +843,15 @@
       extraNotice = '需認購待用時數累積滿 2,400 元解鎖，免陪伴費，不限地區，餐費與車馬費等會面花費由對方負擔。';
     }
 
-    const summary = '【懷夢伴行預約申請｜待核可】\n會員名稱：' + memberName +
+    const summary = '【懷夢伴行預約申請｜待核可】\n旅人身分：' + memberName +
       '\n申請項目：' + planTitle +
       '\n聯絡方式：' + contact +
       '\n內容方向／時段／地點：' + w;
 
     showLatestRecord(summary);
     alert('已整理申請內容，即將開啟信箱寄至 ' + ADMIN_EMAIL + '（若未自動開啟，可複製紀錄傳至官方 LINE @716pmvnu 或 IG 搜尋 lovspeaceiright）！懷夢核可後將回訊息通知你。\n\n提醒：' + extraNotice);
-    sendMailToAdmin('【心隅｜伴行預約申請】' + memberName + ' - ' + planTitle, summary);
+    sendMailToAdmin('【lovspeaceiright｜伴行預約申請】' + memberName + ' - ' + planTitle, summary);
 
-    document.getElementById('memberApplyNameInput').value = '';
     document.getElementById('contactInput').value = '';
     document.getElementById('worryInput').value = '';
   }
