@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="lovspeaceiright">
+<meta property="og:title" content="lovspeaceiright">
+<meta property="og:description" content="流光秘語、微光共處與心流陪伴——願無論身處何方，都能全然安住。">
+<meta property="og:image" content="Icon.jpg">
 <title>lovspeaceiright</title>
 <link rel="apple-touch-icon" sizes="180x180" href="Icon.jpg">
 <link rel="icon" type="image/jpeg" href="Icon.jpg">
@@ -125,10 +128,17 @@
     font-size: 11.5px; cursor: pointer; margin-top: 8px; padding: 2px 0;
   }
   .inline-link-btn:hover { color: var(--pink); }
-  .stars-toolbar { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+  .stars-toolbar {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    flex-wrap: wrap; margin-top: 6px;
+  }
+  .stars-toolbar-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .refresh-btn {
     background: none; border: 1px solid var(--border); color: var(--sub);
     padding: 4px 10px; border-radius: 14px; font-size: 11px; cursor: pointer;
+  }
+  .refresh-btn.active-filter {
+    border-color: var(--pink); color: var(--pink); background: rgba(232, 165, 178, 0.12);
   }
   .empty-stars { text-align: center; color: var(--sub); font-size: 13px; padding: 24px 12px; line-height: 1.7; }
   .bottom-area {
@@ -161,10 +171,17 @@
   }
   .progress-bg { width: 100%; height: 8px; background: var(--border); border-radius: 10px; overflow: hidden; margin: 8px 0 6px; }
   .progress-fill { height: 100%; background: var(--pink); transition: width 0.5s; }
-  .transfer-box, .status-box {
+  .transfer-box, .status-box, .admin-panel {
     margin-top: 14px; padding: 14px; border-radius: 14px;
     border: 1px dashed var(--pink); background: rgba(232, 165, 178, 0.06);
   }
+  .admin-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px;
+  }
+  .admin-field label {
+    display: block; font-size: 11px; color: var(--sub); margin-top: 8px;
+  }
+  .admin-field input { margin-top: 4px; padding: 8px 10px; font-size: 13px; }
   .transfer-info { font-size: 12px; color: var(--text); line-height: 1.7; margin-top: 6px; white-space: pre-line; }
   .hidden { display: none; }
   input, select {
@@ -197,7 +214,11 @@
     <div id="tab-stars" class="hidden">
       <div class="stars-toolbar">
         <div class="tag" style="margin-bottom:0;">✦ 微光共處</div>
-        <button class="refresh-btn" onclick="loadCloudStars()">↻ 重新整理星空</button>
+        <div class="stars-toolbar-right">
+          <button class="refresh-btn" id="filterRepliedBtn" onclick="toggleRepliedFilter()">只看懷夢回信</button>
+          <button class="refresh-btn" id="hostModeBtn" onclick="toggleHostMode()">管理模式</button>
+          <button class="refresh-btn" onclick="loadCloudStars()">↻ 重新整理</button>
+        </div>
       </div>
       <div class="star-item star-special">
         <div class="tag">✦ 懷夢 · 守夜星光（今日回饋）</div>
@@ -262,6 +283,34 @@
         </div>
 
         <p id="unlockMsg" class="hidden" style="color:var(--pink); font-size:13px; margin-top:10px;">✦ 已累積 2,400 元！解鎖 90 分鐘會面（免陪伴費，不限地區，餐費與車馬費等由對方負擔；請於申請時註明所在縣市、方便日期與明亮安全公共場所偏好）。</p>
+
+        <!-- 管理員數值快調面板（解鎖管理模式後顯示，可直接同步雲端） -->
+        <div id="adminStatsPanel" class="admin-panel hidden">
+          <div class="tag">✦ 懷夢數值快調（免改程式碼同步雲端）</div>
+          <div class="admin-grid">
+            <div class="admin-field">
+              <label>公開待用金額池（元）</label>
+              <input type="number" id="admPoolAmount" min="0">
+            </div>
+            <div class="admin-field">
+              <label>待用池進度條基準（元）</label>
+              <input type="number" id="admPoolGoal" min="1">
+            </div>
+            <div class="admin-field">
+              <label>已使用待用次數</label>
+              <input type="number" id="admUsedCount" min="0">
+            </div>
+            <div class="admin-field">
+              <label>累計認購總額（元）</label>
+              <input type="number" id="admDonatedTotal" min="0">
+            </div>
+          </div>
+          <div class="admin-field">
+            <label>個人會面解鎖累積（元，滿 2400 解鎖）</label>
+            <input type="number" id="admKarmaAmount" min="0">
+          </div>
+          <button class="btn btn-small" onclick="saveCloudStats()">儲存並同步數值到雲端</button>
+        </div>
       </div>
 
       <div class="card">
@@ -326,13 +375,21 @@
   const MANUAL_DONATED_TOTAL = 0;
   const MANUAL_KARMA_AMOUNT = 0;
 
+  let activeStats = {
+    poolAmount: MANUAL_POOL_AMOUNT,
+    poolGoal: MANUAL_POOL_GOAL,
+    usedCount: MANUAL_USED_COUNT,
+    donatedTotal: MANUAL_DONATED_TOTAL,
+    karmaAmount: MANUAL_KARMA_AMOUNT
+  };
+
   const JAN_2027_PROMPTS = [
     { q: "1月1日｜新的一年第一天，如果不用急著許下宏大的願望，你最想對自己說哪一句溫柔的話？", f: "晚安，旅人。新的一天不需要立刻變得很厲害，只要你還願意好好呼吸、慢慢往前，就已經很棒了。" },
     { q: "1月2日｜今天有沒有哪一個很小的瞬間，讓你覺得心裡稍微鬆了一口氣？", f: "那些別人看不見的小小喘息，其實都是你替自己存下來的微光。今晚好好休息吧。" },
     { q: "1月3日｜最近是不是常把「應該」掛在嘴邊？如果今天只做一件「我想」的事，會是什麼？", f: "你已經很努力照顧別人的期待了，今晚把時間留給自己一點點，沒關係的。" },
     { q: "1月4日｜如果把今天的情緒比喻成一種天氣，你心裡的天空現在是什麼樣子？", f: "不管是晴天、多雲還是下著毛毛雨，這片星空都會安靜地陪著你等雲散開。" },
     { q: "1月5日｜有沒有一句話你一直想對某個人說，卻總是吞了回去？寫在這裡吧。", f: "有些話說不出口也沒關係，把它交給夜空保管，你的心就不用背得那麼重了。" },
-    { q: "1月6日｜今天身體有沒有哪裡覺得緊繃或疲憊？試著深呼吸一次，聽聽它想告訴你什麼。", f: "身體比大腦更誠實，累了就讓自己靠岸一會兒，我在這裡陪你。" },
+    { q: "1月6日｜今天身體有沒有哪裡覺得緊繃或疲憊？試著深呼吸一次，聽聽它想告訴你什麼？", f: "身體比大腦更誠實，累了就讓自己靠岸一會兒，我在這裡陪你。" },
     { q: "1月7日｜回想過去這一週，有哪一件小事其實你做得比自己想像中還要好？", f: "你常常對自己太嚴格了，其實你走過的每一步都算數，真的已經很不容易了。" },
     { q: "1月8日｜如果今晚有一盞只為你亮著的小夜燈，你希望它照亮你心裡的哪個角落？", f: "即使在最安靜的夜裡，你也不是一個人。這盞微光會一直為你留著。" },
     { q: "1月9日｜週末的夜晚，有沒有什麼聲音、味道或畫面，能讓你感覺到「安心」？", f: "願你身邊總有讓你感到安全的人事物；如果暫時沒有，lovspeaceiright 永遠是你的避風港。" },
@@ -538,11 +595,27 @@
   }
 
   let isHostUnlocked = false;
+  let onlyRepliedStars = false;
+
+  function syncAdminUI() {
+    const hostBtn = document.getElementById('hostModeBtn');
+    if (hostBtn) {
+      hostBtn.innerText = isHostUnlocked ? '✦ 管理中' : '管理模式';
+      hostBtn.classList.toggle('active-filter', isHostUnlocked);
+    }
+    const adminPanel = document.getElementById('adminStatsPanel');
+    if (adminPanel) {
+      adminPanel.classList.toggle('hidden', !isHostUnlocked);
+      if (isHostUnlocked) fillAdminInputs();
+    }
+  }
+
   function checkHostPasscode() {
     if (isHostUnlocked) return true;
     try {
       if (sessionStorage.getItem('xinyu_host_ok') === '1') {
         isHostUnlocked = true;
+        syncAdminUI();
         return true;
       }
     } catch (e) {}
@@ -550,11 +623,30 @@
     if (code === HOST_REPLY_PASSCODE) {
       isHostUnlocked = true;
       try { sessionStorage.setItem('xinyu_host_ok', '1'); } catch (e) {}
+      syncAdminUI();
       loadCloudStars();
       return true;
     }
     if (code !== null) alert('密碼不正確喔，只有懷夢本人可以使用管理功能。');
     return false;
+  }
+
+  function toggleHostMode() {
+    if (isHostUnlocked) {
+      isHostUnlocked = false;
+      try { sessionStorage.removeItem('xinyu_host_ok'); } catch (e) {}
+      syncAdminUI();
+      loadCloudStars();
+      return;
+    }
+    checkHostPasscode();
+  }
+
+  function toggleRepliedFilter() {
+    onlyRepliedStars = !onlyRepliedStars;
+    const btn = document.getElementById('filterRepliedBtn');
+    if (btn) btn.classList.toggle('active-filter', onlyRepliedStars);
+    loadCloudStars();
   }
 
   async function loadCloudStars() {
@@ -566,8 +658,15 @@
         listEl.innerHTML = '<div class="empty-stars">夜空目前還很安靜，歡迎到「流光秘語」寫下第一道微光。</div>';
         return;
       }
-      const entries = Object.keys(data).map(key => ({ id: key, ...data[key] }))
+      let entries = Object.keys(data).map(key => ({ id: key, ...data[key] }))
         .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      if (onlyRepliedStars) {
+        entries = entries.filter(item => item.hostReply && String(item.hostReply).trim().length > 0);
+      }
+      if (!entries.length) {
+        listEl.innerHTML = '<div class="empty-stars">目前沒有符合篩選條件的星光。</div>';
+        return;
+      }
       const litMap = getLitMap();
       listEl.innerHTML = entries.map(item => {
         const author = escapeHtml(item.author || '遠方的旅人');
@@ -610,7 +709,7 @@
         `;
       }).join('');
     } catch (e) {
-      listEl.innerHTML = '<div class="empty-stars">暫時無法連上星空，請點右上角「重新整理星空」再試一次。</div>';
+      listEl.innerHTML = '<div class="empty-stars">暫時無法連上星空，請點右上角「重新整理」再試一次。</div>';
     }
   }
 
@@ -733,7 +832,7 @@
     if (!latestCopyText) return;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(latestCopyText).then(() => {
-        alert('已複製申請內容！若裝置未自動開啟信箱，可直接貼上寄至 ' + ADMIN_EMAIL + '，或私訊官方 LINE（@716pmvnu）／IG 搜尋 lovspeaceiright。');
+        alert('已複製申請內容！可直接貼上寄至 ' + ADMIN_EMAIL + '，或私訊官方 LINE（@716pmvnu）／IG 搜尋 lovspeaceiright。');
       }).catch(() => {
         alert('請手動長按上方紀錄文字複製，並寄至 ' + ADMIN_EMAIL + ' 喔。');
       });
@@ -749,19 +848,77 @@
     window.location.href = mailtoUrl;
   }
 
-  function applyManualProgress() {
-    document.getElementById('poolText').innerText = MANUAL_POOL_AMOUNT.toLocaleString() + ' 元';
-    document.getElementById('poolBar').style.width = Math.min(100, (MANUAL_POOL_AMOUNT / MANUAL_POOL_GOAL) * 100) + '%';
-    document.getElementById('usedStatText').innerText = '已使用待用陪伴：' + MANUAL_USED_COUNT + ' 次（累計認購 ' + MANUAL_DONATED_TOTAL.toLocaleString() + ' 元）';
-    document.getElementById('karmaText').innerText = MANUAL_KARMA_AMOUNT.toLocaleString() + ' / 2,400 元';
-    document.getElementById('karmaBar').style.width = Math.min(100, (MANUAL_KARMA_AMOUNT / 2400) * 100) + '%';
-    if (MANUAL_KARMA_AMOUNT >= 2400) {
+  function renderStatsDisplay() {
+    const poolAmt = Math.max(0, Number(activeStats.poolAmount || 0));
+    const poolGoal = Math.max(1, Number(activeStats.poolGoal || 2400));
+    const usedCnt = Math.max(0, Number(activeStats.usedCount || 0));
+    const donatedTot = Math.max(0, Number(activeStats.donatedTotal || 0));
+    const karmaAmt = Math.max(0, Number(activeStats.karmaAmount || 0));
+
+    document.getElementById('poolText').innerText = poolAmt.toLocaleString() + ' 元';
+    document.getElementById('poolBar').style.width = Math.min(100, (poolAmt / poolGoal) * 100) + '%';
+    document.getElementById('usedStatText').innerText = '已使用待用陪伴：' + usedCnt + ' 次（累計認購 ' + donatedTot.toLocaleString() + ' 元）';
+    document.getElementById('karmaText').innerText = karmaAmt.toLocaleString() + ' / 2,400 元';
+    document.getElementById('karmaBar').style.width = Math.min(100, (karmaAmt / 2400) * 100) + '%';
+    if (karmaAmt >= 2400) {
       document.getElementById('unlockMsg').classList.remove('hidden');
     } else {
       document.getElementById('unlockMsg').classList.add('hidden');
     }
   }
-  applyManualProgress();
+
+  function fillAdminInputs() {
+    document.getElementById('admPoolAmount').value = activeStats.poolAmount;
+    document.getElementById('admPoolGoal').value = activeStats.poolGoal;
+    document.getElementById('admUsedCount').value = activeStats.usedCount;
+    document.getElementById('admDonatedTotal').value = activeStats.donatedTotal;
+    document.getElementById('admKarmaAmount').value = activeStats.karmaAmount;
+  }
+
+  async function loadCloudStats() {
+    renderStatsDisplay();
+    try {
+      const res = await fetch(FIREBASE_DB_URL + '/stats.json');
+      const cloudStats = await res.json();
+      if (cloudStats && typeof cloudStats === 'object') {
+        activeStats = {
+          poolAmount: cloudStats.poolAmount !== undefined ? Number(cloudStats.poolAmount) : MANUAL_POOL_AMOUNT,
+          poolGoal: cloudStats.poolGoal !== undefined ? Number(cloudStats.poolGoal) : MANUAL_POOL_GOAL,
+          usedCount: cloudStats.usedCount !== undefined ? Number(cloudStats.usedCount) : MANUAL_USED_COUNT,
+          donatedTotal: cloudStats.donatedTotal !== undefined ? Number(cloudStats.donatedTotal) : MANUAL_DONATED_TOTAL,
+          karmaAmount: cloudStats.karmaAmount !== undefined ? Number(cloudStats.karmaAmount) : MANUAL_KARMA_AMOUNT
+        };
+        renderStatsDisplay();
+        if (isHostUnlocked) fillAdminInputs();
+      }
+    } catch (e) {}
+  }
+
+  async function saveCloudStats() {
+    if (!checkHostPasscode()) return;
+    const nextStats = {
+      poolAmount: Math.max(0, Number(document.getElementById('admPoolAmount').value || 0)),
+      poolGoal: Math.max(1, Number(document.getElementById('admPoolGoal').value || 2400)),
+      usedCount: Math.max(0, Number(document.getElementById('admUsedCount').value || 0)),
+      donatedTotal: Math.max(0, Number(document.getElementById('admDonatedTotal').value || 0)),
+      karmaAmount: Math.max(0, Number(document.getElementById('admKarmaAmount').value || 0)),
+      updatedAt: Date.now()
+    };
+    try {
+      await fetch(FIREBASE_DB_URL + '/stats.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(nextStats)
+      });
+      activeStats = nextStats;
+      renderStatsDisplay();
+      alert('已更新並同步到雲端！');
+    } catch (e) {
+      alert('儲存數值時網路不穩，請稍後再試一次。');
+    }
+  }
+
+  loadCloudStats();
 
   function initTheme() {
     const h = new Date().getHours();
@@ -785,6 +942,7 @@
     document.getElementById('nav-'+t).classList.add('active');
     document.getElementById('mantra-'+t).classList.remove('hidden');
     if (t === 'stars') loadCloudStars();
+    if (t === 'flow') loadCloudStats();
     window.scrollTo(0, 0);
   }
   function openTransfer(amount, planName) {
