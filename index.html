@@ -208,11 +208,11 @@
         <div class="tag">✦ 流光秘語</div>
         <div class="date-badge" id="dailyDateLabel">今日秘語</div>
         <div class="question" id="dailyQuestion">今晚，有哪一個瞬間讓你覺得「還好有撐過來」，或其實「好想有人陪我說說話」？</div>
-        <textarea id="secretInput" maxlength="500" oninput="updateSecretCount()" placeholder="寫下想分享到星空的微光心事（送出後旅人們可彼此看到並點亮微光）..."></textarea>
+        <textarea id="secretInput" maxlength="500" oninput="updateSecretCount()" placeholder="寫下想分享到星空的微光心事（每位旅人每天可送出一則，送出後旅人們可彼此看到並點亮微光）..."></textarea>
         <div class="char-count" id="secretCharCount">0 / 500 字</div>
         <button class="btn" id="submitSecretBtn" onclick="submitSecret()">將心事化為微光</button>
+        <div class="field-hint" id="dailyQuotaHint" style="text-align:center;">每位旅人每天可化出一盞微光，明天再來寫新的心事喔。</div>
 
-        <!-- 管理模式專屬：指定日期雲端題庫編輯（不填則自動使用 60 題保底輪替） -->
         <div id="adminPromptPanel" class="admin-panel hidden">
           <div class="tag">✦ 懷夢題庫快調（免改程式碼自訂日期題目）</div>
           <div class="field-hint" style="margin-top:0;">平時會自動由 60 題通用題庫輪替；若想為特定日子設定專屬題目與守夜回饋，直接選日期並儲存即可。</div>
@@ -407,7 +407,6 @@
     karmaAmount: MANUAL_KARMA_AMOUNT
   };
 
-  // ===== 60 題不限月份通用溫柔保底題庫（約兩個月輪替一輪） =====
   const EVERGREEN_PROMPTS = [
     { q: "今天，有沒有哪一個很小的瞬間，讓你覺得心裡稍微鬆了一口氣？", f: "那些別人看不見的小小喘息，其實都是你替自己存下來的微光。今晚好好休息吧。" },
     { q: "最近是不是常把「應該」掛在嘴邊？如果今天只做一件「我想」的事，會是什麼？", f: "你已經很努力照顧別人的期待了，今晚把時間留給自己一點點，沒關係的。" },
@@ -492,6 +491,62 @@
     return EVERGREEN_PROMPTS[idx];
   }
 
+  // ===== 每日限寫一次紀錄（同一旅人同一天只能送出一次） =====
+  function getDailyPostMap() {
+    try { return JSON.parse(localStorage.getItem('xinyu_daily_post_map') || '{}'); } catch (e) { return {}; }
+  }
+
+  function setDailyPostMap(map) {
+    try { localStorage.setItem('xinyu_daily_post_map', JSON.stringify(map)); } catch (e) {}
+  }
+
+  function getCurrentTravelerQuotaKey() {
+    const p = getTravelerProfile();
+    if (p && p.number) return 'num_' + p.number;
+    let anonId = '';
+    try {
+      anonId = localStorage.getItem('xinyu_anon_visitor_id') || '';
+      if (!anonId) {
+        anonId = 'anon_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+        localStorage.setItem('xinyu_anon_visitor_id', anonId);
+      }
+    } catch (e) {
+      anonId = 'anon_session';
+    }
+    return anonId;
+  }
+
+  function hasSubmittedToday() {
+    const map = getDailyPostMap();
+    const todayKey = getTodayDateKey();
+    const tKey = getCurrentTravelerQuotaKey();
+    return !!(map[todayKey] && map[todayKey][tKey]);
+  }
+
+  function markSubmittedToday() {
+    const map = getDailyPostMap();
+    const todayKey = getTodayDateKey();
+    const tKey = getCurrentTravelerQuotaKey();
+    if (!map[todayKey]) map[todayKey] = {};
+    map[todayKey][tKey] = Date.now();
+    setDailyPostMap(map);
+  }
+
+  function syncDailyQuotaUI() {
+    const btn = document.getElementById('submitSecretBtn');
+    const hint = document.getElementById('dailyQuotaHint');
+    if (!btn || !hint) return;
+    if (hasSubmittedToday()) {
+      btn.disabled = true;
+      btn.innerText = '今日微光已化出';
+      hint.innerText = '你今天已經分享過一則心事了，這份微光正在夜空發亮；明天再來寫新的心事喔。';
+    } else {
+      btn.disabled = false;
+      btn.innerText = '將心事化為微光';
+      hint.innerText = '每位旅人每天可化出一盞微光，明天再來寫新的心事喔。';
+    }
+  }
+
   async function initDailyPromptAndFeedback() {
     const now = new Date();
     const todayKey = getTodayDateKey();
@@ -518,6 +573,7 @@
         }
       }
     } catch (e) {}
+    syncDailyQuotaUI();
   }
   initDailyPromptAndFeedback();
 
@@ -611,6 +667,7 @@
       document.getElementById('registerBox').classList.remove('hidden');
       document.getElementById('registeredBox').classList.add('hidden');
     }
+    syncDailyQuotaUI();
   }
 
   async function allocateUniqueTravelerNumber() {
@@ -863,6 +920,10 @@
   }
 
   async function submitSecret() {
+    if (hasSubmittedToday()) {
+      syncDailyQuotaUI();
+      return alert('每位旅人每天只能送出一次心事喔，你今天的微光已經在夜空裡了，明天再來分享吧。');
+    }
     const val = document.getElementById('secretInput').value.trim();
     if (!val) return alert('旅人，先寫下一句心事，星空才會為你展開喔。');
     if (val.length > 500) return alert('心事字數請控制在 500 字以內喔。');
@@ -876,6 +937,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ author: author, text: val, lights: 1, createdAt: Date.now() })
       });
+      markSubmittedToday();
       const res = await fetch(FIREBASE_DB_URL + '/stars.json?orderBy="$key"&limitToLast=1');
       const lastObj = await res.json();
       if (lastObj) {
@@ -888,12 +950,11 @@
       }
       document.getElementById('secretInput').value = '';
       updateSecretCount();
+      syncDailyQuotaUI();
       switchTab('stars');
     } catch (e) {
       alert('送出時網路有點不穩，請再按一次試試看喔。');
-    } finally {
-      btn.disabled = false;
-      btn.innerText = '將心事化為微光';
+      syncDailyQuotaUI();
     }
   }
 
@@ -1090,6 +1151,7 @@
     document.getElementById('tab-'+t).classList.remove('hidden');
     document.getElementById('nav-'+t).classList.add('active');
     document.getElementById('mantra-'+t).classList.remove('hidden');
+    if (t === 'write') syncDailyQuotaUI();
     if (t === 'stars') loadCloudStars();
     if (t === 'flow') loadCloudStats();
     window.scrollTo(0, 0);
