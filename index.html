@@ -274,7 +274,7 @@
       <div class="card">
         <div class="tag">✦ 暖光善緣</div>
         <ul class="rule-list">
-          <li>認購待用時數贈與有經濟負擔者，累積滿 2,400 元解鎖 90 分鐘會面，免陪伴費，餐費、車馬費等會面花費由對方負擔，會面不限地區。</li>
+          <li>認購待用時數贈與有經濟負擔者，累積滿 2,400 元解鎖 90 分鐘會面，免陪伴費，餐費、車馬費等會面花費由會面者負擔，會面不限地區。</li>
           <li>待用池與個人解鎖進度由管理端核對入帳後更新。</li>
         </ul>
         <div class="stat-row">
@@ -307,7 +307,7 @@
           <button class="btn" onclick="confirmTransfer()">送出匯款資訊（寄信通知對帳）</button>
         </div>
 
-        <p id="unlockMsg" class="hidden" style="color:var(--pink); font-size:13px; margin-top:10px;">✦ 已累積 2,400 元！解鎖 90 分鐘會面（免陪伴費，不限地區，餐費與車馬費等由對方負擔；請於申請時註明所在縣市、方便日期與明亮安全公共場所偏好）。</p>
+        <p id="unlockMsg" class="hidden" style="color:var(--pink); font-size:13px; margin-top:10px;">✦ 已累積 2,400 元！解鎖 90 分鐘會面（免陪伴費，餐費、車馬費等會面花費由會面者負擔，會面不限地區；請於申請時註明所在縣市、方便日期與明亮安全公共場所偏好）。</p>
 
         <div id="adminStatsPanel" class="admin-panel hidden">
           <div class="tag">✦ 懷夢數值快調（免改程式碼同步雲端）</div>
@@ -350,7 +350,7 @@
           <option value="inperson">一般陪伴 — 實體 800 元／小時（假日為主，臺中市區公共場所）</option>
           <option value="aid_remote">待用時數申請 — 遠端（免陪伴費，每人累計上限 2 小時）</option>
           <option value="aid_inperson">待用時數申請 — 實體（免陪伴費，臺中市區公共場所，每人累計上限 2 小時）</option>
-          <option value="meeting">90 分鐘會面解鎖申請（需滿 2,400 元，免陪伴費，不限地區，餐費/車馬費由對方負擔）</option>
+          <option value="meeting">90 分鐘會面解鎖申請（需滿 2,400 元，免陪伴費，餐費/車馬費等會面花費由會面者負擔，會面不限地區）</option>
         </select>
         <input type="text" id="memberApplyNameInput" placeholder="旅人編號／常用稱呼">
         <input type="text" id="contactInput" placeholder="聯絡方式（LINE ID / IG / Email，核可後將回訊通知）">
@@ -491,7 +491,6 @@
     return EVERGREEN_PROMPTS[idx];
   }
 
-  // ===== 每日限寫一次紀錄（同一旅人同一天只能送出一次） =====
   function getDailyPostMap() {
     try { return JSON.parse(localStorage.getItem('xinyu_daily_post_map') || '{}'); } catch (e) { return {}; }
   }
@@ -1207,8 +1206,8 @@
       planTitle = '待用時數申請 — 實體（免陪伴費，臺中市區公共場所，每人累計上限 2 小時）';
       extraNotice = '每人累計上限 2 小時，免陪伴費，其餘費用各自負擔；取消請於 24 小時前通知。';
     } else {
-      planTitle = '90 分鐘會面解鎖申請（需滿 2,400 元，免陪伴費，不限地區，餐費/車馬費由對方負擔）';
-      extraNotice = '需認購待用時數累積滿 2,400 元解鎖，免陪伴費，不限地區，餐費與車馬費等會面花費由對方負擔。';
+      planTitle = '90 分鐘會面解鎖申請（需滿 2,400 元，免陪伴費，餐費、車馬費等會面花費由會面者負擔，會面不限地區）';
+      extraNotice = '需認購待用時數累積滿 2,400 元解鎖，免陪伴費，餐費、車馬費等會面花費由會面者負擔，會面不限地區。';
     }
 
     const summary = '【懷夢伴行預約申請｜待核可】\n旅人身分：' + memberName +
