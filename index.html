@@ -182,6 +182,9 @@
     display: block; font-size: 11px; color: var(--sub); margin-top: 8px;
   }
   .admin-field input { margin-top: 4px; padding: 8px 10px; font-size: 13px; }
+  .admin-panel textarea {
+    height: 76px; font-size: 13.5px; padding: 10px; margin-top: 4px; background: var(--bg);
+  }
   .transfer-info { font-size: 12px; color: var(--text); line-height: 1.7; margin-top: 6px; white-space: pre-line; }
   .hidden { display: none; }
   input, select {
@@ -203,11 +206,33 @@
     <div id="tab-write">
       <div class="card">
         <div class="tag">✦ 流光秘語</div>
-        <div class="date-badge" id="dailyDateLabel">116 年 1 月 · 今日秘語</div>
+        <div class="date-badge" id="dailyDateLabel">今日秘語</div>
         <div class="question" id="dailyQuestion">今晚，有哪一個瞬間讓你覺得「還好有撐過來」，或其實「好想有人陪我說說話」？</div>
         <textarea id="secretInput" maxlength="500" oninput="updateSecretCount()" placeholder="寫下想分享到星空的微光心事（送出後旅人們可彼此看到並點亮微光）..."></textarea>
         <div class="char-count" id="secretCharCount">0 / 500 字</div>
         <button class="btn" id="submitSecretBtn" onclick="submitSecret()">將心事化為微光</button>
+
+        <!-- 管理模式專屬：指定日期雲端題庫編輯（不填則自動使用 60 題保底輪替） -->
+        <div id="adminPromptPanel" class="admin-panel hidden">
+          <div class="tag">✦ 懷夢題庫快調（免改程式碼自訂日期題目）</div>
+          <div class="field-hint" style="margin-top:0;">平時會自動由 60 題通用題庫輪替；若想為特定日子設定專屬題目與守夜回饋，直接選日期並儲存即可。</div>
+          <div class="admin-field">
+            <label>指定日期（預設為今天）</label>
+            <input type="date" id="admPromptDate" onchange="loadPromptForAdminDate()">
+          </div>
+          <div class="admin-field">
+            <label>當日流光秘語題目（留白則使用 60 題保底輪替）</label>
+            <textarea id="admPromptQuestion" maxlength="250" placeholder="輸入你想問旅人的問題..."></textarea>
+          </div>
+          <div class="admin-field">
+            <label>當日懷夢守夜星光回饋（選填，留白則沿用預設暖心回應）</label>
+            <textarea id="admPromptFeedback" maxlength="300" placeholder="輸入微光共處頁頂端的懷夢守夜回饋..."></textarea>
+          </div>
+          <div class="reply-editor-btns">
+            <button type="button" class="btn btn-small" style="flex:1;" onclick="saveCloudPrompt()">儲存此日期題目</button>
+            <button type="button" class="btn btn-outline btn-small" style="flex:1;" onclick="clearCloudPrompt()">清除並用保底題庫</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -284,7 +309,6 @@
 
         <p id="unlockMsg" class="hidden" style="color:var(--pink); font-size:13px; margin-top:10px;">✦ 已累積 2,400 元！解鎖 90 分鐘會面（免陪伴費，不限地區，餐費與車馬費等由對方負擔；請於申請時註明所在縣市、方便日期與明亮安全公共場所偏好）。</p>
 
-        <!-- 管理員數值快調面板（解鎖管理模式後顯示，可直接同步雲端） -->
         <div id="adminStatsPanel" class="admin-panel hidden">
           <div class="tag">✦ 懷夢數值快調（免改程式碼同步雲端）</div>
           <div class="admin-grid">
@@ -383,55 +407,171 @@
     karmaAmount: MANUAL_KARMA_AMOUNT
   };
 
-  const JAN_2027_PROMPTS = [
-    { q: "1月1日｜新的一年第一天，如果不用急著許下宏大的願望，你最想對自己說哪一句溫柔的話？", f: "晚安，旅人。新的一天不需要立刻變得很厲害，只要你還願意好好呼吸、慢慢往前，就已經很棒了。" },
-    { q: "1月2日｜今天有沒有哪一個很小的瞬間，讓你覺得心裡稍微鬆了一口氣？", f: "那些別人看不見的小小喘息，其實都是你替自己存下來的微光。今晚好好休息吧。" },
-    { q: "1月3日｜最近是不是常把「應該」掛在嘴邊？如果今天只做一件「我想」的事，會是什麼？", f: "你已經很努力照顧別人的期待了，今晚把時間留給自己一點點，沒關係的。" },
-    { q: "1月4日｜如果把今天的情緒比喻成一種天氣，你心裡的天空現在是什麼樣子？", f: "不管是晴天、多雲還是下著毛毛雨，這片星空都會安靜地陪著你等雲散開。" },
-    { q: "1月5日｜有沒有一句話你一直想對某個人說，卻總是吞了回去？寫在這裡吧。", f: "有些話說不出口也沒關係，把它交給夜空保管，你的心就不用背得那麼重了。" },
-    { q: "1月6日｜今天身體有沒有哪裡覺得緊繃或疲憊？試著深呼吸一次，聽聽它想告訴你什麼？", f: "身體比大腦更誠實，累了就讓自己靠岸一會兒，我在這裡陪你。" },
-    { q: "1月7日｜回想過去這一週，有哪一件小事其實你做得比自己想像中還要好？", f: "你常常對自己太嚴格了，其實你走過的每一步都算數，真的已經很不容易了。" },
-    { q: "1月8日｜如果今晚有一盞只為你亮著的小夜燈，你希望它照亮你心裡的哪個角落？", f: "即使在最安靜的夜裡，你也不是一個人。這盞微光會一直為你留著。" },
-    { q: "1月9日｜週末的夜晚，有沒有什麼聲音、味道或畫面，能讓你感覺到「安心」？", f: "願你身邊總有讓你感到安全的人事物；如果暫時沒有，lovspeaceiright 永遠是你的避風港。" },
-    { q: "1月10日｜最近有沒有一件事讓你反覆糾結？如果把決定權交給明天的自己，今晚先放過自己好嗎？", f: "想不通的事就先交給睡眠吧，明天的你會帶著新的力氣醒來的。" },
-    { q: "1月11日｜在人來人往的生活裡，你有多久沒有好好問自己一句：「你還好嗎？」", f: "現在換我輕輕問你一聲：今天辛苦了，你還好嗎？想說什麼都可以寫下來。" },
-    { q: "1月12日｜有沒有哪個時刻，你其實很需要一個擁抱或一句「我懂」，卻假裝自己沒事？", f: "在這裡不需要假裝堅強，你的脆弱與疲憊都是可以被溫柔接住的。" },
-    { q: "1月13日｜一月中旬了，給這幾天努力生活的自己打個分數吧——無論幾分，都值得一個肯定。", f: "只要你今天平安度過了，在我眼裡就是滿分。晚安，勇敢的旅人。" },
-    { q: "1月14日｜如果可以暫時關掉外界所有的聲音十分鐘，你最想在安靜裡做什麼？", f: "世界很吵，但你的內心可以有一座安靜的小房間。隨時回來坐坐吧。" },
-    { q: "1月15日｜今天有沒有遇見什麼讓你覺得溫暖的小細節，哪怕只是一杯熱飲或一陣微風？", f: "能看見微小美好的人，心裡一定也住著溫柔。謝謝你把這份暖意留在這裡。" },
-    { q: "1月16日｜面對還沒發生的未來，你現在最擔心的是什麼？把它寫下來交給星空吧。", f: "未來的路我們一步一步走就好，今晚先不用替明天的事煩惱，我陪你。" },
-    { q: "1月17日｜有沒有哪一份關係或責任，讓你覺得自己一直在付出、卻忘了替自己充電？", f: "愛別人之前，記得先留一半的溫柔給自己。你值得被好好對待。" },
-    { q: "1月18日｜今天有沒有哪個瞬間，你覺得「雖然有點難，但我還是撐過來了」？", f: "每一次你以為撐不過去的時候，其實你都默默走過來了。為這樣的自己驕傲吧。" },
-    { q: "1月19日｜如果把現在的心情寫成一張不寄出的明信片，你想寄給哪個時期的自己？", f: "無論過去的你經歷了什麼，現在的你都已經帶著那些故事走到了這裡，很棒了。" },
-    { q: "1月20日｜天氣漸漸變冷的季節裡，今天有好好吃飯、好好替自己保暖嗎？", f: "照顧好自己的三餐與睡眠，就是最實際的愛自己。今晚早點窩進被窩吧。" },
-    { q: "1月21日｜有沒有一首歌或一句話，總能在你快要掉眼淚的時候接住你？", f: "想哭的時候就哭出來吧，眼淚也是心靈在排毒。這片星空會安靜地陪著你。" },
-    { q: "1月22日｜最近有沒有什麼事情讓你覺得委屈，卻不知道該從何說起？", f: "不用整理得很有條理也沒關係，想到什麼就寫什麼，我都在聽。" },
-    { q: "1月23日｜如果明天醒來可以少掉一件煩惱，你最希望哪一件事先變輕鬆？", f: "願明天的風把你的煩惱吹散一點點，今晚先安心地睡個好覺。" },
-    { q: "1月24日｜在別人的眼裡你可能很懂事，但此刻在這裡，你最想任性一次的是什麼？", f: "偶爾任性、偶爾不想懂事一點錯也沒有，你本來就有權利做最真實的自己。" },
-    { q: "1月25日｜一月快進入尾聲了，有沒有哪個瞬間讓你覺得自己比去年更了解自己一點？", f: "懂得傾聽自己內心的聲音，就是最珍貴的成長。你正在往更安穩的地方走。" },
-    { q: "1月26日｜今天有沒有誰的一句話或一個眼神，不小心刺痛了你？把不舒服留在這裡吧。", f: "別人的無心或情緒不是你的錯，把不屬於你的重量卸下來，好好抱抱自己。" },
-    { q: "1月27日｜如果現在有一個完全不會評價你的人坐在對面，你最想跟他聊什麼？", f: "在這裡沒有對錯也沒有批判，只有安靜的陪伴。你說的每一句話都有意義。" },
-    { q: "1月28日｜今晚睡前，試著找出一件「今天還算不錯」的小事，當作送給自己的晚安禮物。", f: "哪怕只是「今天有準時喝水」也算數。謝謝你今天也好好陪伴了自己。" },
-    { q: "1月29日｜面對即將到來的假期或新節奏，你心裡是期待比較多，還是有些緊張？", f: "無論是期待還是緊張，都照著自己的步調來就好，不用勉強自己跟別人一樣。" },
-    { q: "1月30日｜如果用三個詞形容你這個一月的心情，會是哪三個詞呢？", f: "這三個詞都是你真實活過的印記。謝謝你把一月的故事帶進這裡。" },
-    { q: "1月31日｜一月的最後一晚，對這一個月努力撐住、努力生活的自己說聲謝謝吧。", f: "一月辛苦了，旅人。無論這個月過得如何，你都平安走到了終點。二月我們也一起慢慢走。" }
+  // ===== 60 題不限月份通用溫柔保底題庫（約兩個月輪替一輪） =====
+  const EVERGREEN_PROMPTS = [
+    { q: "今天，有沒有哪一個很小的瞬間，讓你覺得心裡稍微鬆了一口氣？", f: "那些別人看不見的小小喘息，其實都是你替自己存下來的微光。今晚好好休息吧。" },
+    { q: "最近是不是常把「應該」掛在嘴邊？如果今天只做一件「我想」的事，會是什麼？", f: "你已經很努力照顧別人的期待了，今晚把時間留給自己一點點，沒關係的。" },
+    { q: "如果把今天的情緒比喻成一種天氣，你心裡的天空現在是什麼樣子？", f: "不管是晴天、多雲還是下著毛毛雨，這片星空都會安靜地陪著你等雲散開。" },
+    { q: "有沒有一句話你一直想對某個人說，卻總是吞了回去？寫在這裡吧。", f: "有些話說不出口也沒關係，把它交給夜空保管，你的心就不用背得那麼重了。" },
+    { q: "今天身體有沒有哪裡覺得緊繃或疲憊？試著深呼吸一次，聽聽它想告訴你什麼。", f: "身體比大腦更誠實，累了就讓自己靠岸一會兒，我在這裡陪你。" },
+    { q: "回想過去這一週，有哪一件小事其實你做得比自己想像中還要好？", f: "你常常對自己太嚴格了，其實你走過的每一步都算數，真的已經很不容易了。" },
+    { q: "如果今晚有一盞只為你亮著的小夜燈，你希望它照亮你心裡的哪個角落？", f: "即使在最安靜的夜裡，你也不是一個人。這盞微光會一直為你留著。" },
+    { q: "最近有沒有什麼聲音、味道或畫面，能讓你感覺到「安心」？", f: "願你身邊總有讓你感到安全的人事物；如果暫時沒有，lovspeaceiright 永遠是你的避風港。" },
+    { q: "最近有沒有一件事讓你反覆糾結？如果把決定權交給明天的自己，今晚先放過自己好嗎？", f: "想不通的事就先交給睡眠吧，明天的你會帶著新的力氣醒來的。" },
+    { q: "在人來人往的生活裡，你有多久沒有好好問自己一句：「你還好嗎？」", f: "現在換我輕輕問你一聲：今天辛苦了，你還好嗎？想說什麼都可以寫下來。" },
+    { q: "有沒有哪個時刻，你其實很需要一個擁抱或一句「我懂」，卻假裝自己沒事？", f: "在這裡不需要假裝堅強，你的脆弱與疲憊都是可以被溫柔接住的。" },
+    { q: "給這幾天努力生活的自己打個分數吧——無論幾分，都值得一個肯定。", f: "只要你今天平安度過了，在我眼裡就是滿分。晚安，勇敢的旅人。" },
+    { q: "如果可以暫時關掉外界所有的聲音十分鐘，你最想在安靜裡做什麼？", f: "世界很吵，但你的內心可以有一座安靜的小房間。隨時回來坐坐吧。" },
+    { q: "今天有沒有遇見什麼讓你覺得溫暖的小細節，哪怕只是一杯熱飲或一陣微風？", f: "能看見微小美好的人，心裡一定也住著溫柔。謝謝你把這份暖意留在這裡。" },
+    { q: "面對還沒發生的未來，你現在最擔心的是什麼？把它寫下來交給星空吧。", f: "未來的路我們一步一步走就好，今晚先不用替明天的事煩惱，我陪你。" },
+    { q: "有沒有哪一份關係或責任，讓你覺得自己一直在付出、卻忘了替自己充電？", f: "愛別人之前，記得先留一半的溫柔給自己。你值得被好好對待。" },
+    { q: "今天有沒有哪個瞬間，你覺得「雖然有點難，但我還是撐過來了」？", f: "每一次你以為撐不過去的時候，其實你都默默走過來了。為這樣的自己驕傲吧。" },
+    { q: "如果把現在的心情寫成一張不寄出的明信片，你想寄給哪個時期的自己？", f: "無論過去的你經歷了什麼，現在的你都已經帶著那些故事走到了這裡，很棒了。" },
+    { q: "今天有好好吃飯、好好替自己照顧身體嗎？", f: "照顧好自己的三餐與睡眠，就是最實際的愛自己。今晚早點窩進被窩吧。" },
+    { q: "有沒有一首歌或一句話，總能在你快要掉眼淚的時候接住你？", f: "想哭的時候就哭出來吧，眼淚也是心靈在排毒。這片星空會安靜地陪著你。" },
+    { q: "最近有沒有什麼事情讓你覺得委屈，卻不知道該從何說起？", f: "不用整理得很有條理也沒關係，想到什麼就寫什麼，我都在聽。" },
+    { q: "如果明天醒來可以少掉一件煩惱，你最希望哪一件事先變輕鬆？", f: "願明天的風把你的煩惱吹散一點點，今晚先安心地睡個好覺。" },
+    { q: "在別人的眼裡你可能很懂事，但此刻在這裡，你最想任性一次的是什麼？", f: "偶爾任性、偶爾不想懂事一點錯也沒有，你本來就有權利做最真實的自己。" },
+    { q: "最近有沒有哪個瞬間，讓你覺得自己比以前更了解自己一點？", f: "懂得傾聽自己內心的聲音，就是最珍貴的成長。你正在往更安穩的地方走。" },
+    { q: "今天有沒有誰的一句話或一個眼神，不小心刺痛了你？把不舒服留在這裡吧。", f: "別人的無心或情緒不是你的錯，把不屬於你的重量卸下來，好好抱抱自己。" },
+    { q: "如果現在有一個完全不會評價你的人坐在對面，你最想跟他聊什麼？", f: "在這裡沒有對錯也沒有批判，只有安靜的陪伴。你說的每一句話都有意義。" },
+    { q: "今晚睡前，試著找出一件「今天還算不錯」的小事，當作送給自己的晚安禮物。", f: "哪怕只是「今天有準時喝水」也算數。謝謝你今天也好好陪伴了自己。" },
+    { q: "面對即將到來的新計畫或生活節奏，你心裡是期待比較多，還是有些緊張？", f: "無論是期待還是緊張，都照著自己的步調來就好，不用勉強自己跟別人一樣。" },
+    { q: "如果用三個詞形容你最近的心情，會是哪三個詞呢？", f: "這三個詞都是你真實活過的印記。謝謝你把這些故事帶進這裡。" },
+    { q: "如果不用急著許下宏大的願望，此刻你最想對自己說哪一句溫柔的話？", f: "晚安，旅人。不需要立刻變得很厲害，只要你還願意好好呼吸、慢慢往前，就已經很棒了。" },
+    { q: "最近有沒有什麼地方，是你一想到就覺得可以稍微喘口氣的秘密基地？", f: "如果現實裡暫時找不到，就把這裡當成你的小角落吧，隨時都可以回來。" },
+    { q: "今天有沒有哪一件事，其實你可以不用那麼急著給出答案？", f: "很多事情需要時間發酵，允許自己暫時「不知道」，也是一種溫柔。" },
+    { q: "在誰的身邊，你最不需要刻意找話題、也不會覺得尷尬？", f: "真正舒服的相處，是連安靜都很自在。願你遇見更多這樣的人。" },
+    { q: "最近有沒有哪個決定讓你有點猶豫？如果聽從直覺，心裡傾向哪一邊？", f: "你的內心其實比想像中更有方向，不管選哪邊，我都會在這裡替你加油。" },
+    { q: "今天有沒有哪一刻，你突然很想念過去的某段時光或某個自己？", f: "那些走過的日子都變成了你身上的養分，現在的你依然帶著那份純粹。" },
+    { q: "如果把最近心裡的壓力裝進一個背包，哪一樣東西是你可以先拿出來的？", f: "不是所有責任都得由你一個人扛，試著放下最重的那一塊吧。" },
+    { q: "最近睡得好嗎？入睡前腦袋裡最常轉個不停的是什麼念頭？", f: "把腦袋裡轉不停的念頭倒在這裡，今晚讓思緒好好休息一下。" },
+    { q: "有沒有哪一種小儀式（例如泡杯熱茶、聽雨聲），能幫你把一天的疲憊關在門外？", f: "給自己一點下班後的過渡時間，把白天的角色輕輕脫下來吧。" },
+    { q: "你覺得自己最近最需要被補充的是「休息」、「被理解」，還是「一點鼓勵」？", f: "無論你需要哪一種，今晚這片星空都想雙手遞給你。" },
+    { q: "有沒有哪一句別人曾經對你說過的肯定，到現在想起來還是覺得暖暖的？", f: "把那句話收進口袋裡，在覺得沒力氣的時候拿出來溫習一下吧。" },
+    { q: "如果今天可以名正言順地拒絕一件事，你最想拒絕什麼？", f: "學會對消耗自己的事情說不，是保護內心能量最溫柔的方式。" },
+    { q: "最近有沒有重新開始做某件喜歡的小事，或者一直想試卻還沒開始的事？", f: "哪怕每天只花五分鐘做喜歡的事，也是在替生活點燈。" },
+    { q: "當你覺得孤單的時候，通常會怎麼陪伴自己度過那段安靜？", f: "孤單並不可怕，它只是提醒你該好好抱抱自己了，而這裡也有人陪著你。" },
+    { q: "有沒有哪一個缺點或敏感的地方，其實換個角度看也是你的溫柔？", f: "你的細膩讓你容易受傷，但也讓你比別人更能看見世界的美好。" },
+    { q: "如果明天的自己會寫一封信給今晚的你，你覺得他會說什麼？", f: "他一定會謝謝今晚沒有放棄、願意好好照顧自己的你。" },
+    { q: "最近有沒有哪個時刻，讓你覺得「原來我比自己以為的還要勇敢」？", f: "勇氣不是不害怕，而是帶著害怕依然願意往前踏出一小步。" },
+    { q: "在忙碌與瑣碎之間，你有多久沒有單純抬頭看看天空或窗外的風景了？", f: "今晚睡前不妨看看窗外的夜色，同一片星空正照著我們。" },
+    { q: "有沒有什麼情緒是你平常習慣藏起來、不敢讓身邊的人看到的？", f: "在這裡不需要當情緒穩定的大人，所有的眼淚與嘆氣都有位置安放。" },
+    { q: "如果能為此刻的自己點一首背景音樂，你會選什麼樣的旋律？", f: "願這段旋律陪你把心裡的皺摺慢慢撫平。" },
+    { q: "最近有沒有人對你釋出過小小的善意，讓你覺得這個世界其實還不錯？", f: "善意會流動，你感受到的溫暖，也正透過你傳遞給別人。" },
+    { q: "當事情沒有照著計畫走的時候，你通常會怎麼安撫焦慮的自己？", f: "計畫趕不上變化沒關係，繞一點路有時反而會看見不同的風景。" },
+    { q: "有沒有哪一段關係，讓你明白「保持剛剛好的距離」其實更舒服？", f: "健康的界線不是冷漠，而是讓彼此都能自在呼吸的空間。" },
+    { q: "今天有沒有好好稱讚自己一件事——哪怕只是「今天準時起床了」？", f: "在疲憊的日子裡，能把日常過好本身就是一件很了不起的事。" },
+    { q: "如果把心裡的願望折成一顆星星放進夜空，你最希望實現的是哪一個？", f: "願所有溫柔而真誠的心願，都能在剛好的時間慢慢發芽。" },
+    { q: "最近有沒有哪個瞬間，讓你突然覺得「活在當下這一刻就很好」？", f: "不用追趕過去，也不用預支未來的煩惱，此刻的安穩就已經足夠。" },
+    { q: "如果可以給正在努力適應新環境或新階段的自己一個擁抱，你想抱多久？", f: "給自己一個長長的擁抱吧，適應需要時間，你已經做得很好了。" },
+    { q: "有沒有哪一句話，是你現在最希望有人輕輕在耳邊對你說的？", f: "「你已經很努力了，剩下的交給時間，今晚安心休息吧。」" },
+    { q: "回頭看這陣子走過的路，有沒有哪個當初覺得過不去的關卡，現在已經在身後了？", f: "你看，你比自己想像中更有韌性，這一次也一定會慢慢走過去的。" },
+    { q: "今晚如果不用對任何人交代，你最想怎麼度過睡前的這段時光？", f: "把時間完全還給自己，做任何讓你覺得放鬆的小事吧。" },
+    { q: "對今天依然努力撐住、依然保持善良的自己，說一聲謝謝吧。", f: "謝謝你來到這裡，也謝謝你一直這麼努力地生活著。晚安，旅人。" }
   ];
 
-  function initDailyPromptAndFeedback() {
+  function getTodayDateKey() {
     const now = new Date();
-    const month = now.getMonth() + 1;
-    const day = now.getDate();
-    const idx = (day - 1) % JAN_2027_PROMPTS.length;
-    const item = JAN_2027_PROMPTS[idx];
-    if (now.getFullYear() === 2027 && month === 1) {
-      document.getElementById('dailyDateLabel').innerText = '116 年 1 月 ' + day + ' 日 · 今日秘語';
-    } else {
-      document.getElementById('dailyDateLabel').innerText = '116 年一月秘語選輯 · 第 ' + day + ' 篇';
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + d;
+  }
+
+  function formatRocDateTitle(dateObj) {
+    const rocYear = dateObj.getFullYear() - 1911;
+    const m = dateObj.getMonth() + 1;
+    const d = dateObj.getDate();
+    return rocYear + ' 年 ' + m + ' 月 ' + d + ' 日 · 今日秘語';
+  }
+
+  function getFallbackPromptForDate(dateObj) {
+    const dayIndex = Math.floor(dateObj.getTime() / 86400000);
+    const idx = ((dayIndex % EVERGREEN_PROMPTS.length) + EVERGREEN_PROMPTS.length) % EVERGREEN_PROMPTS.length;
+    return EVERGREEN_PROMPTS[idx];
+  }
+
+  async function initDailyPromptAndFeedback() {
+    const now = new Date();
+    const todayKey = getTodayDateKey();
+    const fallback = getFallbackPromptForDate(now);
+
+    document.getElementById('dailyDateLabel').innerText = formatRocDateTitle(now);
+    document.getElementById('dailyQuestion').innerText = fallback.q;
+    document.getElementById('dailyHostFeedback').innerText = fallback.f;
+
+    const admDateInput = document.getElementById('admPromptDate');
+    if (admDateInput && !admDateInput.value) {
+      admDateInput.value = todayKey;
     }
-    document.getElementById('dailyQuestion').innerText = item.q;
-    document.getElementById('dailyHostFeedback').innerText = item.f;
+
+    try {
+      const res = await fetch(FIREBASE_DB_URL + '/prompts/' + todayKey + '.json');
+      const customPrompt = await res.json();
+      if (customPrompt && typeof customPrompt === 'object') {
+        if (customPrompt.question && String(customPrompt.question).trim()) {
+          document.getElementById('dailyQuestion').innerText = String(customPrompt.question).trim();
+        }
+        if (customPrompt.feedback && String(customPrompt.feedback).trim()) {
+          document.getElementById('dailyHostFeedback').innerText = String(customPrompt.feedback).trim();
+        }
+      }
+    } catch (e) {}
   }
   initDailyPromptAndFeedback();
+
+  async function loadPromptForAdminDate() {
+    const dateKey = document.getElementById('admPromptDate').value || getTodayDateKey();
+    const qEl = document.getElementById('admPromptQuestion');
+    const fEl = document.getElementById('admPromptFeedback');
+    qEl.value = '';
+    fEl.value = '';
+    try {
+      const res = await fetch(FIREBASE_DB_URL + '/prompts/' + dateKey + '.json');
+      const data = await res.json();
+      if (data && typeof data === 'object') {
+        qEl.value = data.question || '';
+        fEl.value = data.feedback || '';
+      }
+    } catch (e) {}
+  }
+
+  async function saveCloudPrompt() {
+    if (!checkHostPasscode()) return;
+    const dateKey = document.getElementById('admPromptDate').value || getTodayDateKey();
+    const question = document.getElementById('admPromptQuestion').value.trim();
+    const feedback = document.getElementById('admPromptFeedback').value.trim();
+    if (!question && !feedback) {
+      return alert('請至少填寫題目或懷夢守夜回饋其中一項，若要回復保底題庫請按「清除並用保底題庫」。');
+    }
+    try {
+      await fetch(FIREBASE_DB_URL + '/prompts/' + dateKey + '.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: question, feedback: feedback, updatedAt: Date.now() })
+      });
+      await initDailyPromptAndFeedback();
+      alert('已儲存 ' + dateKey + ' 的專屬題目並同步到雲端！');
+    } catch (e) {
+      alert('儲存題目時網路不穩，請稍後再試一次。');
+    }
+  }
+
+  async function clearCloudPrompt() {
+    if (!checkHostPasscode()) return;
+    const dateKey = document.getElementById('admPromptDate').value || getTodayDateKey();
+    if (!confirm('確定要清除 ' + dateKey + ' 的自訂題目，改回 60 題保底輪替嗎？')) return;
+    try {
+      await fetch(FIREBASE_DB_URL + '/prompts/' + dateKey + '.json', { method: 'DELETE' });
+      document.getElementById('admPromptQuestion').value = '';
+      document.getElementById('admPromptFeedback').value = '';
+      await initDailyPromptAndFeedback();
+      alert('已清除自訂題目，目前回復為 60 題通用保底輪替！');
+    } catch (e) {
+      alert('清除時網路不穩，請稍後再試一次。');
+    }
+  }
 
   function updateSecretCount() {
     const el = document.getElementById('secretInput');
@@ -603,10 +743,19 @@
       hostBtn.innerText = isHostUnlocked ? '✦ 管理中' : '管理模式';
       hostBtn.classList.toggle('active-filter', isHostUnlocked);
     }
-    const adminPanel = document.getElementById('adminStatsPanel');
-    if (adminPanel) {
-      adminPanel.classList.toggle('hidden', !isHostUnlocked);
+    const adminStatsPanel = document.getElementById('adminStatsPanel');
+    if (adminStatsPanel) {
+      adminStatsPanel.classList.toggle('hidden', !isHostUnlocked);
       if (isHostUnlocked) fillAdminInputs();
+    }
+    const adminPromptPanel = document.getElementById('adminPromptPanel');
+    if (adminPromptPanel) {
+      adminPromptPanel.classList.toggle('hidden', !isHostUnlocked);
+      if (isHostUnlocked) {
+        const dEl = document.getElementById('admPromptDate');
+        if (dEl && !dEl.value) dEl.value = getTodayDateKey();
+        loadPromptForAdminDate();
+      }
     }
   }
 
